@@ -4,7 +4,6 @@ import { createAdminClient, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite/serv
 import { defaultPaymentProvider } from "@/lib/payments/provider";
 import { defaultNotificationChannel } from "@/lib/notifications/channel";
 import { validateFirstTimePodLimit } from "@/lib/orders/calculator";
-import { DEMO_LISTINGS, DEMO_ORDERS } from "@/lib/demo/store";
 import { Listing, Order, OrderItem } from "@/lib/types";
 import { APP_CONFIG } from "@/lib/config";
 
@@ -102,29 +101,10 @@ export async function POST(req: NextRequest) {
         }
       }
     } else {
-      // Demo store verification
-      for (const item of items) {
-        const found = DEMO_LISTINGS.find((l) => l.$id === item.listingId);
-        if (!found) {
-          return NextResponse.json(
-            { error: `Produce item ${item.listingId} not found` },
-            { status: 404 }
-          );
-        }
-        if (found.quantityAvailable < item.qty) {
-          return NextResponse.json(
-            {
-              error: `Insufficient stock for "${found.title}". Only ${found.quantityAvailable} left.`,
-            },
-            { status: 400 }
-          );
-        }
-        enrichedItems.push({
-          listing: found,
-          qty: item.qty,
-          authoritativePrice: found.price,
-        });
-      }
+      return NextResponse.json(
+        { error: "Marketplace database is not configured on this server." },
+        { status: 503 }
+      );
     }
 
     // 3. Partition items by sellerId (ONE ORDER PER FARMER)
@@ -279,16 +259,6 @@ export async function POST(req: NextRequest) {
             console.error("Failed to decrement stock for", it.listingId, e);
           }
         }
-      } else {
-        // Decrement stock in demo memory
-        for (const it of farmerGroup.items) {
-          const l = DEMO_LISTINGS.find((x) => x.$id === it.listingId);
-          if (l) {
-            l.quantityAvailable = Math.max(0, l.quantityAvailable - it.qty);
-            if (l.quantityAvailable === 0) l.status = "sold_out";
-          }
-        }
-        DEMO_ORDERS.unshift(orderData);
       }
 
       // Trigger notification to farmer

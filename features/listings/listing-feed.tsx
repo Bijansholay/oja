@@ -5,7 +5,6 @@ import { Listing, ListingCategory } from "@/lib/types";
 import { ListingCard, ListingSkeleton } from "./listing-card";
 import { filterAndSortNearby } from "@/lib/geo";
 import { useI18n } from "@/lib/i18n/context";
-import { DEMO_LISTINGS } from "@/lib/demo/store";
 import { databases } from "@/lib/appwrite/client";
 import { DATABASE_ID, COLLECTIONS, APPWRITE_PROJECT_ID } from "@/lib/appwrite/constants";
 import { APP_CONFIG } from "@/lib/config";
@@ -57,16 +56,13 @@ export function ListingFeed({
   const [isLoading, setIsLoading] = useState(true);
   const [locationDenied, setLocationDenied] = useState(false);
 
-  const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === "true" || !APPWRITE_PROJECT_ID;
-
-  // Load listings from Appwrite or Demo repository
+  // Load live listings from Appwrite
   useEffect(() => {
     async function fetchListings() {
       setIsLoading(true);
       try {
-        if (isDemo) {
-          setRawListings(DEMO_LISTINGS);
-          setIsLoading(false);
+        if (!APPWRITE_PROJECT_ID || process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+          setRawListings([]);
           return;
         }
 
@@ -78,14 +74,14 @@ export function ListingFeed({
         setRawListings(res.documents as unknown as Listing[]);
       } catch (err) {
         console.error("Failed fetching listings from Appwrite:", err);
-        setRawListings(isDemo ? DEMO_LISTINGS : []);
+        setRawListings([]);
       } finally {
         setIsLoading(false);
       }
     }
 
     fetchListings();
-  }, [isDemo]);
+  }, []);
 
   // Compute Nearby and All feeds
   const { nearbyListings, allListings } = useMemo(() => {

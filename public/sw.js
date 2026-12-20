@@ -1,4 +1,4 @@
-const CACHE_NAME = "oja-pwa-cache-v3";
+const CACHE_NAME = "oja-pwa-cache-v4";
 const STATIC_ASSETS = [
   "/manifest.json",
   "/favicon.ico",

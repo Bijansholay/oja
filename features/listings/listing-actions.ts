@@ -2,14 +2,13 @@ import { Listing, ListingCategory, ListingUnit, ListingStatus } from "@/lib/type
 import { databases, storage } from "@/lib/appwrite/client";
 import { DATABASE_ID, BUCKET_ID, COLLECTIONS, APPWRITE_PROJECT_ID } from "@/lib/appwrite/constants";
 import { encodeGeohash } from "@/lib/geo/geohash";
-import { DEMO_LISTINGS } from "@/lib/demo/store";
 import { APP_CONFIG } from "@/lib/config";
 import { ID, Query } from "appwrite";
 
 const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === "true" || !APPWRITE_PROJECT_ID;
 
-// In-memory demo store mutations
-let dynamicListings = [...DEMO_LISTINGS];
+// In-memory store for non-Appwrite local testing (starts empty — zero hardcoded produce)
+let dynamicListings: Listing[] = [];
 
 export async function uploadProducePhoto(file: File): Promise<string> {
   if (isDemo) {

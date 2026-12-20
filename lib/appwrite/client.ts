@@ -33,23 +33,6 @@ export function getProduceImageUrl(
     return fileId;
   }
 
-  // If seed placeholder identifier, return local artisanal SVG produce graphics
-  if (fileId.startsWith("photo_") || fileId.startsWith("seed_")) {
-    const seedMap: Record<string, string> = {
-      photo_tomatoes_1: "/images/produce/tomatoes.svg",
-      photo_rodo_1: "/images/produce/rodo.svg",
-      photo_ugu_1: "/images/produce/ugu.svg",
-      photo_plantain_1: "/images/produce/plantain.svg",
-      photo_yam_1: "/images/produce/yam.svg",
-      photo_beans_1: "/images/produce/beans.svg",
-      photo_garri_1: "/images/produce/garri.svg",
-      photo_palmoil_1: "/images/produce/palmoil.svg",
-      photo_eggs_1: "/images/produce/eggs.svg",
-      photo_catfish_1: "/images/produce/catfish.svg",
-    };
-    if (seedMap[fileId]) return seedMap[fileId];
-  }
-
   if (!APPWRITE_PROJECT_ID) {
     return "/images/produce/placeholder.svg";
   }
