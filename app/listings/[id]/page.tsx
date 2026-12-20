@@ -153,7 +153,7 @@ export default function ListingDetailPage() {
                 alt={listing.title}
                 fill
                 priority
-                unoptimized={imgSrc.endsWith(".svg")}
+                unoptimized={imgSrc.endsWith(".svg") || imgSrc.includes("/storage/buckets/")}
                 onError={() => setImgSrc("/images/produce/placeholder.svg")}
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"

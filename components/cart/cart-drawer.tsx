@@ -89,7 +89,7 @@ export function CartDrawer() {
                               src={imgUrl}
                               alt={item.titleSnapshot}
                               fill
-                              unoptimized={imgUrl.endsWith(".svg")}
+                              unoptimized={imgUrl.endsWith(".svg") || imgUrl.includes("/storage/buckets/")}
                               sizes="56px"
                               className="object-cover"
                             />

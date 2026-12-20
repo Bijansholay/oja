@@ -488,7 +488,7 @@ export default function SellerDashboardPage() {
                       src={imgUrl}
                       alt={item.title}
                       fill
-                      unoptimized={imgUrl.endsWith(".svg")}
+                      unoptimized={imgUrl.endsWith(".svg") || imgUrl.includes("/storage/buckets/")}
                       sizes="(max-width: 640px) 100vw, 33vw"
                       className="object-cover"
                     />

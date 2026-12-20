@@ -1,4 +1,4 @@
-import { Client, Account, Databases, Storage, ImageFormat } from "appwrite";
+import { Client, Account, Databases, Storage } from "appwrite";
 import {
   APPWRITE_ENDPOINT,
   APPWRITE_PROJECT_ID,
@@ -16,45 +16,33 @@ export const databases = new Databases(client);
 export const storage = new Storage(client);
 
 /**
- * Generate optimized Appwrite storage image URL with width, quality, and webp format.
+ * Generate Appwrite storage image URL using the /view endpoint so images load
+ * on all Appwrite plans (free/starter plans block /preview image transformations
+ * with 403 storage_image_transformations_blocked).
  * Falls back gracefully to placeholder if fileId is absent or invalid.
  */
 export function getProduceImageUrl(
   fileId?: string | null,
-  width: number = 600,
-  quality: number = 80
+  _width: number = 600,
+  _quality: number = 80
 ): string {
   if (!fileId) {
     return "/images/produce/placeholder.svg";
   }
 
-  // If fileId is a full URL (e.g. from seed or external source), return directly
-  if (fileId.startsWith("http://") || fileId.startsWith("https://")) {
+  // If fileId is already a full URL or data URI, return directly
+  if (
+    fileId.startsWith("http://") ||
+    fileId.startsWith("https://") ||
+    fileId.startsWith("data:")
+  ) {
     return fileId;
   }
 
-  if (!APPWRITE_PROJECT_ID) {
+  if (!APPWRITE_PROJECT_ID || !BUCKET_ID) {
     return "/images/produce/placeholder.svg";
   }
 
-  try {
-    const url = storage.getFilePreview(
-      BUCKET_ID,
-      fileId,
-      width,
-      0, // height (0 = maintain aspect ratio)
-      undefined, // gravity
-      quality, // quality
-      0, // borderWidth
-      "", // borderColor
-      0, // borderRadius
-      1, // opacity
-      0, // rotation
-      "", // background
-      ImageFormat.Webp // output format
-    );
-    return url.toString();
-  } catch (err) {
-    return "/images/produce/placeholder.svg";
-  }
+  const endpoint = APPWRITE_ENDPOINT.replace(/\/+$/, "");
+  return `${endpoint}/storage/buckets/${encodeURIComponent(BUCKET_ID)}/files/${encodeURIComponent(fileId)}/view?project=${encodeURIComponent(APPWRITE_PROJECT_ID)}`;
 }

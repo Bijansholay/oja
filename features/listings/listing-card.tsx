@@ -54,7 +54,7 @@ export function ListingCard({ listing, showDistance = true }: ListingCardProps) 
             src={imgSrc}
             alt={listing.title}
             fill
-            unoptimized={imgSrc.endsWith(".svg")}
+            unoptimized={imgSrc.endsWith(".svg") || imgSrc.includes("/storage/buckets/")}
             onError={() => setImgSrc("/images/produce/placeholder.svg")}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover group-hover:scale-[1.02] transition-transform duration-500 ease-out"
