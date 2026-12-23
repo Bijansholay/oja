@@ -31,10 +31,10 @@ export interface CreateListingInput {
   category: ListingCategory;
   description: string;
   price: number;
-  seasonalPrice?: number;
-  seasonalAdjustmentPercent?: number;
-  seasonStart?: string;
-  seasonEnd?: string;
+  seasonalPrice?: number | null;
+  seasonalAdjustmentPercent?: number | null;
+  seasonStart?: string | null;
+  seasonEnd?: string | null;
   unit: ListingUnit;
   quantityAvailable: number;
   photoIds: string[];

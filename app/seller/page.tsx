@@ -29,6 +29,9 @@ import {
   ChevronRight,
   AlertCircle,
   XCircle,
+  Pencil,
+  X,
+  Save,
 } from "lucide-react";
 
 export default function SellerDashboardPage() {
@@ -41,6 +44,9 @@ export default function SellerDashboardPage() {
   const [activeTab, setActiveTab] = useState<"orders" | "listings">("orders");
 
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [editingListing, setEditingListing] = useState<Listing | null>(null);
+  const [isSavingListing, setIsSavingListing] = useState(false);
+  const [listingEditError, setListingEditError] = useState<string | null>(null);
 
   const effectiveSellerId = user?.$id;
 
@@ -143,6 +149,55 @@ export default function SellerDashboardPage() {
     setListings((prev) =>
       prev.map((l) => (l.$id === listingId ? { ...l, status: nextStatus as any } : l))
     );
+  };
+
+  const handleSaveListing = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editingListing) return;
+    const form = new FormData(event.currentTarget);
+    const title = String(form.get("title") || "").trim();
+    const description = String(form.get("description") || "").trim();
+    const price = Number(form.get("price"));
+    const quantityAvailable = Number(form.get("quantityAvailable"));
+    const seasonalPriceInput = String(form.get("seasonalPrice") || "");
+    const seasonalPercentInput = String(form.get("seasonalAdjustmentPercent") || "");
+    const seasonStart = String(form.get("seasonStart") || "");
+    const seasonEnd = String(form.get("seasonEnd") || "");
+
+    if (!title || !description || !Number.isFinite(price) || price <= 0 || !Number.isInteger(quantityAvailable) || quantityAvailable < 0) {
+      setListingEditError("Enter a title, description, valid price, and whole stock quantity (0 or more).");
+      return;
+    }
+    if ((seasonalPriceInput || seasonalPercentInput || seasonStart || seasonEnd) && (!seasonStart || !seasonEnd || (!!seasonalPriceInput === !!seasonalPercentInput))) {
+      setListingEditError("Set exactly one seasonal price method and both dates, or clear all seasonal fields.");
+      return;
+    }
+    if (seasonStart && seasonEnd && seasonEnd < seasonStart) {
+      setListingEditError("Season end must be on or after season start.");
+      return;
+    }
+
+    setIsSavingListing(true);
+    setListingEditError(null);
+    try {
+      const updated = await updateProduceListing(editingListing.$id, {
+        title,
+        description,
+        price,
+        unit: String(form.get("unit")) as Listing["unit"],
+        quantityAvailable,
+        seasonalPrice: seasonalPriceInput ? Number(seasonalPriceInput) : null,
+        seasonalAdjustmentPercent: seasonalPercentInput ? Number(seasonalPercentInput) : null,
+        seasonStart: seasonStart || null,
+        seasonEnd: seasonEnd || null,
+      });
+      setListings((previous) => previous.map((item) => item.$id === updated.$id ? updated : item));
+      setEditingListing(null);
+    } catch (error) {
+      setListingEditError(error instanceof Error ? error.message : "Could not update this listing.");
+    } finally {
+      setIsSavingListing(false);
+    }
   };
 
   // Metrics calculation
@@ -520,13 +575,18 @@ export default function SellerDashboardPage() {
                   </div>
 
                   <div className="pt-2 border-t border-hairline flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleListingStatus(item.$id, item.status)}
-                      className="text-xs font-semibold text-forest hover:underline"
-                    >
-                      {item.status === "active" ? "Mark as Sold Out" : "Mark as Active"}
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <button type="button" onClick={() => { setListingEditError(null); setEditingListing(item); }} className="text-xs font-semibold text-forest hover:underline inline-flex items-center gap-1">
+                        <Pencil className="w-3.5 h-3.5" /> Manage
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleListingStatus(item.$id, item.status)}
+                        className="text-xs font-semibold text-charcoal-muted hover:underline"
+                      >
+                        {item.status === "active" ? "Sold out" : "Activate"}
+                      </button>
+                    </div>
 
                     <Link
                       href={`/listings/${item.$id}`}
@@ -543,6 +603,39 @@ export default function SellerDashboardPage() {
           </div>
         )}
       </main>
+
+      {editingListing && <div className="fixed inset-0 z-[70] bg-charcoal/50 p-3 sm:p-6 flex items-center justify-center" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !isSavingListing) setEditingListing(null); }}>
+        <section role="dialog" aria-modal="true" aria-labelledby="manage-listing-title" className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-parchment p-5 sm:p-6 shadow-dropdown">
+          <div className="flex items-start justify-between gap-3 mb-5">
+            <div><h2 id="manage-listing-title" className="font-serif text-2xl font-bold text-forest">Manage produce</h2><p className="text-xs text-charcoal-muted mt-1">Changes update this listing in your marketplace.</p></div>
+            <button type="button" aria-label="Close" disabled={isSavingListing} onClick={() => setEditingListing(null)} className="p-2 rounded-lg hover:bg-parchment-soft"><X className="w-4 h-4" /></button>
+          </div>
+          {listingEditError && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">{listingEditError}</p>}
+          <form onSubmit={handleSaveListing} className="space-y-4">
+            <label className="block text-xs font-semibold">Produce name<input name="title" required maxLength={80} defaultValue={editingListing.title} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
+            <label className="block text-xs font-semibold">Description<textarea name="description" required maxLength={800} rows={3} defaultValue={editingListing.description} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-xs font-semibold">Price (₦)<input name="price" type="number" min="1" max={APP_CONFIG.orders.maxListingPriceNaira} required defaultValue={editingListing.price} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold">Unit<select name="unit" defaultValue={editingListing.unit} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm">{["kg", "bag", "crate", "piece", "bunch"].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></label>
+              <label className="text-xs font-semibold">Stock quantity<input name="quantityAvailable" type="number" min="0" step="1" required defaultValue={editingListing.quantityAvailable} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
+            </div>
+            <fieldset className="rounded-xl border border-hairline bg-white p-3 space-y-3">
+              <legend className="px-1 text-xs font-bold text-forest">Seasonal pricing (optional)</legend>
+              <p className="text-[11px] text-charcoal-muted">Use one seasonal price method with a start and end date, or leave the fields blank.</p>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-xs font-semibold">Fixed seasonal price (₦)<input name="seasonalPrice" type="number" min="1" defaultValue={editingListing.seasonalPrice ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
+                <label className="text-xs font-semibold">Seasonal adjustment (%)<input name="seasonalAdjustmentPercent" type="number" min="-90" max="500" defaultValue={editingListing.seasonalAdjustmentPercent ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
+                <label className="text-xs font-semibold">Starts<input name="seasonStart" type="date" defaultValue={editingListing.seasonStart ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
+                <label className="text-xs font-semibold">Ends<input name="seasonEnd" type="date" defaultValue={editingListing.seasonEnd ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
+              </div>
+            </fieldset>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" disabled={isSavingListing} onClick={() => setEditingListing(null)} className="rounded-lg border border-hairline px-4 py-2.5 text-xs font-semibold">Cancel</button>
+              <button type="submit" disabled={isSavingListing} className="rounded-lg bg-forest px-4 py-2.5 text-xs font-semibold text-parchment inline-flex items-center gap-1.5 disabled:opacity-60"><Save className="w-3.5 h-3.5" />{isSavingListing ? "Saving…" : "Save changes"}</button>
+            </div>
+          </form>
+        </section>
+      </div>}
     </>
   );
 }
