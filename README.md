@@ -12,6 +12,7 @@ Built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, **Appw
 - **Dual Discovery Modes**: "Nearby" tab (sorted by distance within chosen radius) and "All" tab (chronological feed, newest first).
 - **Graceful Location Fallback**: Instant fallback to manual neighbourhood picker if browser geolocation permission is denied.
 - **Fast 30-Second Listing**: Take/pick photo, set price, quantity, and auto-detect farmland GPS coordinates. Photos are compressed client-side to WebP to save mobile data.
+- **Seasonal Pricing**: Sellers can keep a manual price, set a fixed seasonal price, or apply a percentage adjustment during a date window. Buyers and checkout use the active price (Africa/Lagos calendar dates), then return to the regular price. External market feed pricing requires a configured provider.
 - **Authoritative Server Checkout**: Cart items are split into **one order per farmer**. Prices and stock levels are recomputed on the server from the database. Client price spoofing is strictly prevented.
 - **Realtime Status Timeline**: 4-stage live tracking: `pending` → `accepted` → `out_for_delivery` → `completed`.
 - **Payment Options**: "Pay on delivery" (cash or transfer on arrival) and "Pay now" via Paystack (verified with HMAC SHA512 webhooks).

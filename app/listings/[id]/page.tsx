@@ -11,6 +11,7 @@ import { useCart } from "@/features/cart/cart-context";
 import { useI18n } from "@/lib/i18n/context";
 import { getProduceImageUrl } from "@/lib/appwrite/client";
 import { APP_CONFIG } from "@/lib/config";
+import { getEffectiveListingPrice } from "@/lib/pricing/seasonal";
 import {
   MapPin,
   Sprout,
@@ -95,6 +96,7 @@ export default function ListingDetailPage() {
   }
 
   const isSoldOut = listing.status === "sold_out" || listing.quantityAvailable <= 0;
+  const effectivePrice = getEffectiveListingPrice(listing);
 
   const handleAddToCart = () => {
     if (isSoldOut) return;
@@ -104,7 +106,7 @@ export default function ListingDetailPage() {
         sellerId: listing.sellerId,
         sellerName: listing.sellerName || "Local Farm",
         title: listing.title,
-        unitPrice: listing.price,
+        unitPrice: effectivePrice,
         unit: listing.unit,
         maxAvailable: listing.quantityAvailable,
         photoId: listing.photoIds[0],
@@ -228,7 +230,7 @@ export default function ListingDetailPage() {
 
                 <div className="flex items-baseline gap-2">
                   <span className="font-serif text-2xl sm:text-3xl font-bold text-forest">
-                    ₦{listing.price.toLocaleString()}
+                    ₦{effectivePrice.toLocaleString()}
                   </span>
                   <span className="text-sm text-charcoal-muted">
                     per {listing.unit}
@@ -306,7 +308,7 @@ export default function ListingDetailPage() {
                 <div className="flex items-center justify-between text-xs pt-1">
                   <span className="text-charcoal-muted">Subtotal:</span>
                   <span className="font-serif text-xl font-bold text-forest">
-                    ₦{(listing.price * qty).toLocaleString()}
+                    ₦{(effectivePrice * qty).toLocaleString()}
                   </span>
                 </div>
 
@@ -366,7 +368,7 @@ export default function ListingDetailPage() {
               Subtotal
             </span>
             <span className="font-serif text-lg font-bold text-forest truncate block">
-              ₦{(listing.price * qty).toLocaleString()}
+              ₦{(effectivePrice * qty).toLocaleString()}
             </span>
           </div>
 

@@ -31,6 +31,10 @@ export interface CreateListingInput {
   category: ListingCategory;
   description: string;
   price: number;
+  seasonalPrice?: number;
+  seasonalAdjustmentPercent?: number;
+  seasonStart?: string;
+  seasonEnd?: string;
   unit: ListingUnit;
   quantityAvailable: number;
   photoIds: string[];
@@ -56,6 +60,10 @@ export async function createProduceListing(
       category: input.category,
       description: input.description,
       price: input.price,
+      seasonalPrice: input.seasonalPrice,
+      seasonalAdjustmentPercent: input.seasonalAdjustmentPercent,
+      seasonStart: input.seasonStart,
+      seasonEnd: input.seasonEnd,
       unit: input.unit,
       quantityAvailable: input.quantityAvailable,
       photoIds: input.photoIds,
@@ -76,6 +84,10 @@ export async function createProduceListing(
     category: input.category,
     description: input.description,
     price: input.price,
+    seasonalPrice: input.seasonalPrice,
+    seasonalAdjustmentPercent: input.seasonalAdjustmentPercent,
+    seasonStart: input.seasonStart,
+    seasonEnd: input.seasonEnd,
     unit: input.unit,
     quantityAvailable: input.quantityAvailable,
     photoIds: input.photoIds,

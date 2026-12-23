@@ -47,6 +47,10 @@ export interface Listing {
   category: ListingCategory;
   description: string;
   price: number; // in Naira (NGN)
+  seasonalPrice?: number;
+  seasonalAdjustmentPercent?: number;
+  seasonStart?: string;
+  seasonEnd?: string;
   unit: ListingUnit;
   quantityAvailable: number;
   photoIds: string[];

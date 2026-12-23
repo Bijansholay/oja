@@ -6,6 +6,7 @@ import { defaultNotificationChannel } from "@/lib/notifications/channel";
 import { validateFirstTimePodLimit } from "@/lib/orders/calculator";
 import { Listing, Order, OrderItem } from "@/lib/types";
 import { APP_CONFIG } from "@/lib/config";
+import { getEffectiveListingPrice } from "@/lib/pricing/seasonal";
 
 export async function POST(req: NextRequest) {
   try {
@@ -91,7 +92,7 @@ export async function POST(req: NextRequest) {
           enrichedItems.push({
             listing,
             qty: item.qty,
-            authoritativePrice: listing.price, // Server price ONLY
+            authoritativePrice: getEffectiveListingPrice(listing), // Server price ONLY
           });
         } catch (err: any) {
           return NextResponse.json(

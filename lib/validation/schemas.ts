@@ -82,6 +82,10 @@ export const listingCreateSchema = z.object({
     .number()
     .positive("Price must be greater than 0")
     .max(5000000, "Price seems unusually high"),
+  seasonalPrice: z.number().positive().max(5000000).optional(),
+  seasonalAdjustmentPercent: z.number().min(-90).max(500).optional(),
+  seasonStart: z.string().date().optional(),
+  seasonEnd: z.string().date().optional(),
   unit: z.enum(listingUnits, {
     errorMap: () => ({ message: "Please select a unit (kg, bag, crate, piece, or bunch)" }),
   }),
@@ -95,6 +99,16 @@ export const listingCreateSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   areaName: z.string().trim().max(100).optional(),
+}).superRefine((value, ctx) => {
+  const hasAnySeasonField = value.seasonalPrice !== undefined || value.seasonalAdjustmentPercent !== undefined || value.seasonStart !== undefined || value.seasonEnd !== undefined;
+  const hasBothPriceModes = value.seasonalPrice !== undefined && value.seasonalAdjustmentPercent !== undefined;
+  const hasOnePriceMode = value.seasonalPrice !== undefined || value.seasonalAdjustmentPercent !== undefined;
+  if (hasAnySeasonField && (!hasOnePriceMode || !value.seasonStart || !value.seasonEnd || hasBothPriceModes)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Set one seasonal price method and both season dates, or leave all seasonal fields empty", path: ["seasonalPrice"] });
+  }
+  if (value.seasonStart && value.seasonEnd && value.seasonEnd < value.seasonStart) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Season end must be on or after season start", path: ["seasonEnd"] });
+  }
 });
 
 export const listingUpdateSchema = listingCreateSchema.partial().extend({

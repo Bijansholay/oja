@@ -189,6 +189,10 @@ async function setupSchema() {
   await ensureStringAttribute("listings", "category", 32, true);
   await ensureStringAttribute("listings", "description", 1000, true);
   await ensureFloatAttribute("listings", "price", true);
+  await ensureFloatAttribute("listings", "seasonalPrice", false);
+  await ensureFloatAttribute("listings", "seasonalAdjustmentPercent", false);
+  await ensureStringAttribute("listings", "seasonStart", 10, false);
+  await ensureStringAttribute("listings", "seasonEnd", 10, false);
   await ensureStringAttribute("listings", "unit", 16, true);
   await ensureIntegerAttribute("listings", "quantityAvailable", true);
   await ensureStringAttribute("listings", "photoIds", 64, true, true);

@@ -38,6 +38,11 @@ export function CreateListingForm() {
   const [category, setCategory] = useState<ListingCategory>("vegetables_greens");
   const [unit, setUnit] = useState<ListingUnit>("crate");
   const [price, setPrice] = useState<string>("");
+  const [seasonalPrice, setSeasonalPrice] = useState<string>("");
+  const [seasonalMode, setSeasonalMode] = useState<"manual" | "fixed" | "percentage">("manual");
+  const [seasonalAdjustmentPercent, setSeasonalAdjustmentPercent] = useState("");
+  const [seasonStart, setSeasonStart] = useState("");
+  const [seasonEnd, setSeasonEnd] = useState("");
   const [quantity, setQuantity] = useState<number>(10);
   const [description, setDescription] = useState("");
 
@@ -112,6 +117,23 @@ export function CreateListingForm() {
       return;
     }
 
+    if (seasonalMode !== "manual") {
+      const seasonalValue = seasonalMode === "fixed" ? seasonalPrice : seasonalAdjustmentPercent;
+      if (!seasonalValue || !seasonStart || !seasonEnd) {
+        setError("Enter the seasonal adjustment and both dates.");
+        return;
+      }
+      if (seasonEnd < seasonStart) {
+        setError("Season end must be on or after season start.");
+        return;
+      }
+      if (seasonalMode === "fixed" && (Number(seasonalPrice) <= 0 || Number(seasonalPrice) > APP_CONFIG.orders.maxListingPriceNaira)) {
+        setError("Enter a valid seasonal price in Naira."); return;
+      }
+      if (seasonalMode === "percentage" && (Number(seasonalAdjustmentPercent) < -90 || Number(seasonalAdjustmentPercent) > 500)) {
+        setError("Seasonal percentage must be between -90% and 500%."); return;
+    }
+
     if (!compressedFile) {
       setError("Please provide a photograph of your fresh harvest");
       return;
@@ -128,6 +150,11 @@ export function CreateListingForm() {
           category,
           unit,
           price: numPrice,
+          ...(seasonalMode !== "manual" ? {
+            ...(seasonalMode === "fixed" ? { seasonalPrice: Number(seasonalPrice) } : { seasonalAdjustmentPercent: Number(seasonalAdjustmentPercent) }),
+            seasonStart,
+            seasonEnd,
+          } : {}),
           quantityAvailable: quantity,
           description:
             description.trim() ||
@@ -316,6 +343,30 @@ export function CreateListingForm() {
             />
           </div>
         </div>
+
+        <fieldset className="rounded-xl border border-hairline bg-parchment-soft p-4 space-y-3">
+          <legend className="px-1 text-xs font-bold text-forest">Price update method</legend>
+          <label className="block text-xs font-semibold text-charcoal">Pricing method
+            <select value={seasonalMode} onChange={(e) => setSeasonalMode(e.target.value as typeof seasonalMode)} className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm">
+              <option value="manual">Manual price (no seasonal changes)</option>
+              <option value="fixed">Seller-set seasonal price</option>
+              <option value="percentage">Automatic seasonal percentage</option>
+              <option value="market" disabled>Imported market price (feed not configured)</option>
+            </select>
+          </label>
+          <p className="text-xs text-charcoal-muted">Seasonal changes apply within your selected date range. The regular price applies outside it.</p>
+          {seasonalMode !== "manual" && <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label className="text-xs font-semibold text-charcoal">{seasonalMode === "fixed" ? "Seasonal price (₦)" : "Price adjustment (%)"}
+              {seasonalMode === "fixed" ? <input type="number" min="1" step="50" value={seasonalPrice} onChange={(e) => setSeasonalPrice(e.target.value)} placeholder="e.g. 5,000" className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" /> : <input type="number" min="-90" max="500" step="1" value={seasonalAdjustmentPercent} onChange={(e) => setSeasonalAdjustmentPercent(e.target.value)} placeholder="e.g. 15 or -10" className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />}
+            </label>
+            <label className="text-xs font-semibold text-charcoal">Starts
+              <input type="date" value={seasonStart} onChange={(e) => setSeasonStart(e.target.value)} className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />
+            </label>
+            <label className="text-xs font-semibold text-charcoal">Ends
+              <input type="date" value={seasonEnd} onChange={(e) => setSeasonEnd(e.target.value)} className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />
+            </label>
+          </div>}
+        </fieldset>
 
         {/* Farm Location Picker */}
         <div>

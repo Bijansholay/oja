@@ -7,6 +7,7 @@ import { Listing } from "@/lib/types";
 import { useCart } from "@/features/cart/cart-context";
 import { useI18n } from "@/lib/i18n/context";
 import { getProduceImageUrl } from "@/lib/appwrite/client";
+import { getEffectiveListingPrice } from "@/lib/pricing/seasonal";
 import { MapPin, Plus, Check, Sprout, ShoppingBag } from "lucide-react";
 
 interface ListingCardProps {
@@ -23,6 +24,7 @@ export function ListingCard({ listing, showDistance = true }: ListingCardProps) 
   const cartItem = items.find((i) => i.listingId === listing.$id);
   const isInCart = !!cartItem;
   const isSoldOut = listing.status === "sold_out" || listing.quantityAvailable <= 0;
+  const effectivePrice = getEffectiveListingPrice(listing);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -34,7 +36,7 @@ export function ListingCard({ listing, showDistance = true }: ListingCardProps) 
       sellerId: listing.sellerId,
       sellerName: listing.sellerName || "Local Farm",
       title: listing.title,
-      unitPrice: listing.price,
+      unitPrice: effectivePrice,
       unit: listing.unit,
       maxAvailable: listing.quantityAvailable,
       photoId: listing.photoIds[0],
@@ -106,7 +108,7 @@ export function ListingCard({ listing, showDistance = true }: ListingCardProps) 
         <div className="pt-3 border-t border-hairline flex items-center justify-between">
           <div>
             <p className="font-serif text-xl font-bold text-forest">
-              ₦{listing.price.toLocaleString()}
+              ₦{effectivePrice.toLocaleString()}
             </p>
             <p className="text-[11px] text-charcoal-muted font-normal -mt-0.5">
               per {listing.unit} • {listing.quantityAvailable} left
