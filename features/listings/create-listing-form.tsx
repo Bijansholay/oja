@@ -132,6 +132,7 @@ export function CreateListingForm() {
       }
       if (seasonalMode === "percentage" && (Number(seasonalAdjustmentPercent) < -90 || Number(seasonalAdjustmentPercent) > 500)) {
         setError("Seasonal percentage must be between -90% and 500%."); return;
+      }
     }
 
     if (!compressedFile) {

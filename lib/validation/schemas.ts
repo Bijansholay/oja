@@ -64,7 +64,7 @@ export const listingCategories = [
 
 export const listingUnits = ["kg", "bag", "crate", "piece", "bunch"] as const;
 
-export const listingCreateSchema = z.object({
+const listingBaseSchema = z.object({
   title: z
     .string()
     .trim()
@@ -99,7 +99,17 @@ export const listingCreateSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   areaName: z.string().trim().max(100).optional(),
-}).superRefine((value, ctx) => {
+});
+
+const validateListingSeasonalPricing = (
+  value: {
+    seasonalPrice?: number;
+    seasonalAdjustmentPercent?: number;
+    seasonStart?: string;
+    seasonEnd?: string;
+  },
+  ctx: z.RefinementCtx
+) => {
   const hasAnySeasonField = value.seasonalPrice !== undefined || value.seasonalAdjustmentPercent !== undefined || value.seasonStart !== undefined || value.seasonEnd !== undefined;
   const hasBothPriceModes = value.seasonalPrice !== undefined && value.seasonalAdjustmentPercent !== undefined;
   const hasOnePriceMode = value.seasonalPrice !== undefined || value.seasonalAdjustmentPercent !== undefined;
@@ -109,11 +119,13 @@ export const listingCreateSchema = z.object({
   if (value.seasonStart && value.seasonEnd && value.seasonEnd < value.seasonStart) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Season end must be on or after season start", path: ["seasonEnd"] });
   }
-});
+};
 
-export const listingUpdateSchema = listingCreateSchema.partial().extend({
+export const listingCreateSchema = listingBaseSchema.superRefine(validateListingSeasonalPricing);
+
+export const listingUpdateSchema = listingBaseSchema.partial().extend({
   status: z.enum(["active", "sold_out", "hidden"]).optional(),
-});
+}).superRefine(validateListingSeasonalPricing);
 
 export const orderItemInputSchema = z.object({
   listingId: z.string().min(1, "Listing ID required"),
