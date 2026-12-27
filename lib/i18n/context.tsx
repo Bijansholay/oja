@@ -15,15 +15,28 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Language>("en");
 
   useEffect(() => {
-    const saved = localStorage.getItem("oja_locale") as Language;
-    if (saved && translations[saved]) {
-      setLocaleState(saved);
+    try {
+      const saved = localStorage.getItem("oja_locale") as Language | null;
+      if (saved && translations[saved]) {
+        setLocaleState(saved);
+        document.documentElement.lang = saved;
+      } else {
+        document.documentElement.lang = "en";
+      }
+    } catch {
+      document.documentElement.lang = "en";
     }
   }, []);
 
   const setLocale = (lang: Language) => {
-    setLocaleState(lang);
-    localStorage.setItem("oja_locale", lang);
+    const safeLang = translations[lang] ? lang : "en";
+    setLocaleState(safeLang);
+    try {
+      localStorage.setItem("oja_locale", safeLang);
+    } catch {}
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = safeLang;
+    }
   };
 
   const t = translations[locale] || translations.en;

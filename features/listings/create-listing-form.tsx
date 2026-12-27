@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/auth-context";
+import { useI18n } from "@/lib/i18n/context";
 import { ListingCategory, ListingUnit } from "@/lib/types";
 import { validateAndCompressImage } from "@/lib/media/compress";
 import { uploadProducePhoto, createProduceListing } from "./listing-actions";
@@ -19,20 +20,21 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-const CATEGORIES: { id: ListingCategory; label: string; defaultUnit: ListingUnit }[] = [
-  { id: "vegetables_greens", label: "Vegetables & Greens", defaultUnit: "bunch" },
-  { id: "peppers_spices", label: "Peppers & Spices", defaultUnit: "bag" },
-  { id: "tubers_roots", label: "Tubers & Roots", defaultUnit: "piece" },
-  { id: "grains_staples", label: "Grains & Staples", defaultUnit: "bag" },
-  { id: "fruits", label: "Fresh Fruits", defaultUnit: "bunch" },
-  { id: "poultry_eggs", label: "Poultry & Eggs", defaultUnit: "crate" },
-  { id: "oils_fats", label: "Pure Oils & Fats", defaultUnit: "crate" },
-  { id: "livestock_fish", label: "Fish & Livestock", defaultUnit: "piece" },
+const CATEGORIES: { id: ListingCategory; labelKey: string; defaultUnit: ListingUnit }[] = [
+  { id: "vegetables_greens", labelKey: "catVegetablesLabel", defaultUnit: "bunch" },
+  { id: "peppers_spices", labelKey: "catPeppersLabel", defaultUnit: "bag" },
+  { id: "tubers_roots", labelKey: "catTubersLabel", defaultUnit: "piece" },
+  { id: "grains_staples", labelKey: "catGrainsLabel", defaultUnit: "bag" },
+  { id: "fruits", labelKey: "catFruitsLabel", defaultUnit: "bunch" },
+  { id: "poultry_eggs", labelKey: "catPoultryLabel", defaultUnit: "crate" },
+  { id: "oils_fats", labelKey: "catOilsLabel", defaultUnit: "crate" },
+  { id: "livestock_fish", labelKey: "catLivestockLabel", defaultUnit: "piece" },
 ];
 
 export function CreateListingForm() {
   const router = useRouter();
   const { user, profile } = useAuth();
+  const { t } = useI18n();
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<ListingCategory>("vegetables_greens");
@@ -186,14 +188,14 @@ export function CreateListingForm() {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Dashboard</span>
+          <span>{t.backToDashboard}</span>
         </Link>
       </div>
 
       <div className="mb-6">
-        <h1 className="font-serif text-3xl font-bold text-forest">Post Fresh Produce</h1>
+        <h1 className="font-serif text-3xl font-bold text-forest">{t.postFreshProduceTitle}</h1>
         <p className="text-sm text-charcoal-muted mt-1">
-          Take a photo, set your price, and start selling directly to nearby buyers.
+          {t.postFreshProduceDesc}
         </p>
       </div>
 
@@ -208,7 +210,7 @@ export function CreateListingForm() {
         {/* Photo Upload Zone */}
         <div>
           <label className="block text-xs font-bold text-charcoal mb-2">
-            Produce Photo <span className="text-terracotta">*</span>
+            {t.producePhotoLabel} <span className="text-terracotta">*</span>
           </label>
           <div className="relative border-2 border-dashed border-hairline rounded-xl p-4 bg-parchment-soft hover:bg-parchment-deep transition-all text-center">
             {photoPreview ? (
@@ -220,7 +222,7 @@ export function CreateListingForm() {
                   className="object-cover"
                 />
                 <label className="absolute bottom-3 right-3 px-3 py-1.5 bg-forest text-parchment text-xs font-semibold rounded-md shadow-subtle cursor-pointer hover:bg-forest-hover">
-                  Change Photo
+                  {t.changePhoto}
                   <input
                     type="file"
                     accept="image/*"
@@ -235,10 +237,10 @@ export function CreateListingForm() {
                   <Camera className="w-7 h-7" />
                 </div>
                 <p className="text-sm font-semibold text-charcoal">
-                  Snap or select a photo of your harvest
+                  {t.snapOrSelectPhoto}
                 </p>
                 <p className="text-xs text-charcoal-muted mt-1">
-                  JPG, PNG, or WebP. Auto-compressed for fast loading.
+                  {t.photoHint}
                 </p>
                 <input
                   type="file"
@@ -255,13 +257,13 @@ export function CreateListingForm() {
         {/* Title */}
         <div>
           <label className="block text-xs font-bold text-charcoal mb-1.5">
-            Produce Title <span className="text-terracotta">*</span>
+            {t.produceTitleLabel} <span className="text-terracotta">*</span>
           </label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Sweet Roma Tomatoes (Firm & Ripe)"
+            placeholder={t.produceTitlePlaceholder}
             required
             className="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-white text-base sm:text-sm text-charcoal focus:border-forest focus:ring-1 focus:ring-forest outline-none transition-all"
           />
@@ -270,7 +272,7 @@ export function CreateListingForm() {
         {/* Category Selector */}
         <div>
           <label className="block text-xs font-bold text-charcoal mb-2">
-            Category <span className="text-terracotta">*</span>
+            {t.categoryLabel} <span className="text-terracotta">*</span>
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {CATEGORIES.map((cat) => (
@@ -284,7 +286,7 @@ export function CreateListingForm() {
                     : "border-hairline bg-white text-charcoal hover:bg-parchment-soft"
                 }`}
               >
-                {cat.label}
+                {(t as any)[cat.labelKey]}
               </button>
             ))}
           </div>
@@ -294,7 +296,7 @@ export function CreateListingForm() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-1">
             <label className="block text-xs font-bold text-charcoal mb-1.5">
-              Price (₦ Naira) <span className="text-terracotta">*</span>
+              {t.priceFullLabel} <span className="text-terracotta">*</span>
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-2.5 text-sm font-bold text-charcoal-muted">
@@ -315,24 +317,24 @@ export function CreateListingForm() {
 
           <div>
             <label className="block text-xs font-bold text-charcoal mb-1.5">
-              Selling Unit <span className="text-terracotta">*</span>
+              {t.sellingUnitLabel} <span className="text-terracotta">*</span>
             </label>
             <select
               value={unit}
               onChange={(e) => setUnit(e.target.value as ListingUnit)}
               className="w-full px-3 py-2.5 rounded-lg border border-hairline bg-white text-base sm:text-sm text-charcoal focus:border-forest outline-none transition-all capitalize"
             >
-              <option value="crate">Per Crate</option>
-              <option value="bag">Per Bag</option>
-              <option value="bunch">Per Bunch</option>
-              <option value="kg">Per Kilogram (kg)</option>
-              <option value="piece">Per Piece / Tuber</option>
+              <option value="crate">{t.perCrate}</option>
+              <option value="bag">{t.perBag}</option>
+              <option value="bunch">{t.perBunch}</option>
+              <option value="kg">{t.perKg}</option>
+              <option value="piece">{t.perPiece}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-charcoal mb-1.5">
-              Quantity Available <span className="text-terracotta">*</span>
+              {t.qtyAvailableLabel} <span className="text-terracotta">*</span>
             </label>
             <input
               type="number"
@@ -346,24 +348,24 @@ export function CreateListingForm() {
         </div>
 
         <fieldset className="rounded-xl border border-hairline bg-parchment-soft p-4 space-y-3">
-          <legend className="px-1 text-xs font-bold text-forest">Price update method</legend>
-          <label className="block text-xs font-semibold text-charcoal">Pricing method
+          <legend className="px-1 text-xs font-bold text-forest">{t.priceUpdateMethod}</legend>
+          <label className="block text-xs font-semibold text-charcoal">{t.pricingMethodLabel}
             <select value={seasonalMode} onChange={(e) => setSeasonalMode(e.target.value as typeof seasonalMode)} className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm">
-              <option value="manual">Manual price (no seasonal changes)</option>
-              <option value="fixed">Seller-set seasonal price</option>
-              <option value="percentage">Automatic seasonal percentage</option>
-              <option value="market" disabled>Imported market price (feed not configured)</option>
+              <option value="manual">{t.pricingManual}</option>
+              <option value="fixed">{t.pricingFixed}</option>
+              <option value="percentage">{t.pricingPercentage}</option>
+              <option value="market" disabled>{t.pricingMarketDisabled}</option>
             </select>
           </label>
-          <p className="text-xs text-charcoal-muted">Seasonal changes apply within your selected date range. The regular price applies outside it.</p>
+          <p className="text-xs text-charcoal-muted">{t.pricingHelp}</p>
           {seasonalMode !== "manual" && <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="text-xs font-semibold text-charcoal">{seasonalMode === "fixed" ? "Seasonal price (₦)" : "Price adjustment (%)"}
+            <label className="text-xs font-semibold text-charcoal">{seasonalMode === "fixed" ? t.seasonalPriceLabel : t.priceAdjustmentLabel}
               {seasonalMode === "fixed" ? <input type="number" min="1" step="50" value={seasonalPrice} onChange={(e) => setSeasonalPrice(e.target.value)} placeholder="e.g. 5,000" className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" /> : <input type="number" min="-90" max="500" step="1" value={seasonalAdjustmentPercent} onChange={(e) => setSeasonalAdjustmentPercent(e.target.value)} placeholder="e.g. 15 or -10" className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />}
             </label>
-            <label className="text-xs font-semibold text-charcoal">Starts
+            <label className="text-xs font-semibold text-charcoal">{t.startsLabel}
               <input type="date" value={seasonStart} onChange={(e) => setSeasonStart(e.target.value)} className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />
             </label>
-            <label className="text-xs font-semibold text-charcoal">Ends
+            <label className="text-xs font-semibold text-charcoal">{t.endsLabel}
               <input type="date" value={seasonEnd} onChange={(e) => setSeasonEnd(e.target.value)} className="mt-1 w-full px-3 py-2 rounded-lg border border-hairline bg-white text-sm" />
             </label>
           </div>}
@@ -373,11 +375,11 @@ export function CreateListingForm() {
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-xs font-bold text-charcoal">
-              Farm Location (for nearby radius calculation)
+              {t.farmLocationLabel}
             </label>
             {isDetectingLocation && (
               <span className="text-[11px] text-forest animate-pulse">
-                Detecting GPS coordinates...
+                {t.detectingGps}
               </span>
             )}
           </div>
@@ -388,7 +390,7 @@ export function CreateListingForm() {
               type="text"
               value={locationName}
               onChange={(e) => setLocationName(e.target.value)}
-              placeholder="e.g. Epe Farm Settlement, Lagos"
+              placeholder={t.farmLocationPlaceholder}
               required
               className="w-full pl-9 pr-3.5 py-2.5 rounded-lg border border-hairline bg-white text-base sm:text-sm text-charcoal focus:border-forest outline-none transition-all"
             />
@@ -396,7 +398,7 @@ export function CreateListingForm() {
 
           {/* Quick Area presets */}
           <div className="flex flex-wrap gap-1.5 mt-2">
-            <span className="text-[11px] text-charcoal-muted self-center">Quick pick:</span>
+            <span className="text-[11px] text-charcoal-muted self-center">{t.quickPick}:</span>
             {APP_CONFIG.geo.locations.slice(0, 4).map((area) => (
               <button
                 key={area.name}
@@ -421,13 +423,13 @@ export function CreateListingForm() {
         {/* Description */}
         <div>
           <label className="block text-xs font-bold text-charcoal mb-1.5">
-            Description / Harvest Notes
+            {t.descriptionNotesLabel}
           </label>
           <textarea
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Tell buyers about freshness, harvest date, sweet flavour or farm origin..."
+            placeholder={t.descriptionNotesPlaceholder}
             className="w-full p-3 rounded-lg border border-hairline bg-white text-base sm:text-sm text-charcoal focus:border-forest outline-none transition-all"
           />
         </div>
@@ -439,11 +441,11 @@ export function CreateListingForm() {
           className="w-full py-4 rounded-xl bg-forest hover:bg-forest-hover text-parchment font-semibold text-base transition-all shadow-subtle flex items-center justify-center gap-2 disabled:opacity-60"
         >
           {isSubmitting ? (
-            <span>Publishing Produce to Marketplace...</span>
+            <span>{t.publishingProduce}</span>
           ) : (
             <>
               <Sparkles className="w-5 h-5 text-ochre" />
-              <span>Publish Produce (Under 30s)</span>
+              <span>{t.publishProduce}</span>
             </>
           )}
         </button>

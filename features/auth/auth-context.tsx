@@ -5,7 +5,6 @@ import { ID, Permission, Role } from "appwrite";
 import { Profile, UserRole } from "@/lib/types";
 import { account, databases } from "@/lib/appwrite/client";
 import { DATABASE_ID, COLLECTIONS, APPWRITE_PROJECT_ID } from "@/lib/appwrite/constants";
-import { DEMO_PROFILES } from "@/lib/demo/store";
 import { encodeGeohash } from "@/lib/geo/geohash";
 import { APP_CONFIG } from "@/lib/config";
 import { normalizePhoneNumber } from "@/lib/validation/schemas";
@@ -28,7 +27,6 @@ interface AuthContextType {
   updateProfile: (data: Partial<Profile>) => Promise<Profile>;
   logout: () => Promise<void>;
   isDemoMode: boolean;
-  loginAsDemoUser: (profileId: string) => void;
   activeRole: UserRole;
   setActiveRole: (role: UserRole) => void;
 }
@@ -52,21 +50,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function initAuth() {
       try {
         if (isDemo) {
-          const savedUserId = localStorage.getItem(DEMO_MODE_STORAGE_KEY);
-          if (savedUserId) {
-            const found = DEMO_PROFILES.find((p) => p.userId === savedUserId);
-            if (found) {
-              setUser({
-                $id: found.userId,
-                name: found.name,
-                phone: found.phone,
-              });
-              setProfile(found);
-              setActiveRole(found.role === "seller" ? "seller" : "buyer");
-              setIsLoading(false);
-              return;
-            }
-          }
           setUser(null);
           setProfile(null);
           setIsLoading(false);
@@ -106,29 +89,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const normalized = normalizePhoneNumber(phone.trim());
     lastPhoneRef.current = normalized;
     if (isDemo) {
-      // In demo mode, simulated instant OTP
-      const demoUserId = "buyer_" + normalized.replace(/[^0-9]/g, "").slice(-6);
-      return { userId: demoUserId };
+      throw new Error("Phone SMS sign-in requires Appwrite to be configured. Please use Email Code.");
     }
-    try {
-      const token = await account.createPhoneToken(ID.unique(), normalized);
-      return { userId: token.userId };
-    } catch (err: any) {
-      console.warn("Appwrite Phone SMS error, falling back to presentation OTP:", err.message);
-      // Fallback for presentation: allow instant demo code (123456)
-      const fallbackUserId = "phone_" + normalized.replace(/[^0-9]/g, "");
-      return { userId: fallbackUserId };
-    }
+    const token = await account.createPhoneToken(ID.unique(), normalized);
+    return { userId: token.userId };
   };
 
   const verifyPhoneOtp = async (userId: string, secret: string, role?: UserRole) => {
     const chosenRole = role || "buyer";
-    if (isDemo) {
-      const demoProfile: Profile = {
-        $id: userId,
-        userId,
-        name: chosenRole === "seller" ? "Fresh Producer" : "Produce Member",
-        phone: lastPhoneRef.current || "+234" + userId.replace(/[^0-9]/g, ""),
+    await account.createSession(userId, secret);
+    const currentAccount = await account.get();
+    setUser(currentAccount);
+
+    try {
+      const doc = await databases.getDocument(
+        DATABASE_ID,
+        COLLECTIONS.PROFILES,
+        currentAccount.$id
+      );
+      const existing = doc as unknown as Profile;
+      // Upgrade role to seller if signing in from seller portal
+      if (chosenRole === "seller" && existing.role === "buyer") {
+        const updated = await databases.updateDocument(
+          DATABASE_ID,
+          COLLECTIONS.PROFILES,
+          currentAccount.$id,
+          { role: "seller" }
+        );
+        setProfile(updated as unknown as Profile);
+        setActiveRole("seller");
+      } else {
+        setProfile(existing);
+        setActiveRole(existing.role === "seller" ? "seller" : "buyer");
+      }
+    } catch {
+      const newProfile: Partial<Profile> = {
+        userId: currentAccount.$id,
+        phone: currentAccount.phone || lastPhoneRef.current || "",
+        name: currentAccount.name || (chosenRole === "seller" ? "Fresh Producer" : "Produce Buyer"),
         role: chosenRole,
         lat: APP_CONFIG.geo.defaultLat,
         lng: APP_CONFIG.geo.defaultLng,
@@ -140,109 +138,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         areaName: APP_CONFIG.geo.defaultAreaName,
         createdAt: new Date().toISOString(),
       };
-      setUser({ $id: userId, phone: demoProfile.phone });
-      setProfile(demoProfile);
+      const created = await databases.createDocument(
+        DATABASE_ID,
+        COLLECTIONS.PROFILES,
+        currentAccount.$id,
+        newProfile,
+        [
+          Permission.read(Role.any()),
+          Permission.update(Role.user(currentAccount.$id)),
+          Permission.delete(Role.user(currentAccount.$id)),
+        ]
+      );
+      setProfile(created as unknown as Profile);
       setActiveRole(chosenRole);
-      localStorage.setItem(DEMO_MODE_STORAGE_KEY, userId);
-      return;
-    }
-
-    try {
-      await account.createSession(userId, secret);
-      const currentAccount = await account.get();
-      setUser(currentAccount);
-
-      try {
-        const doc = await databases.getDocument(
-          DATABASE_ID,
-          COLLECTIONS.PROFILES,
-          currentAccount.$id
-        );
-        const existing = doc as unknown as Profile;
-        // Upgrade role to seller if signing in from seller portal
-        if (chosenRole === "seller" && existing.role === "buyer") {
-          const updated = await databases.updateDocument(
-            DATABASE_ID,
-            COLLECTIONS.PROFILES,
-            currentAccount.$id,
-            { role: "seller" }
-          );
-          setProfile(updated as unknown as Profile);
-          setActiveRole("seller");
-        } else {
-          setProfile(existing);
-          setActiveRole(existing.role === "seller" ? "seller" : "buyer");
-        }
-      } catch {
-        // Create empty profile draft with document permissions
-        const newProfile: Partial<Profile> = {
-          userId: currentAccount.$id,
-          phone: currentAccount.phone || lastPhoneRef.current || "",
-          name: currentAccount.name || (chosenRole === "seller" ? "Fresh Producer" : "Produce Buyer"),
-          role: chosenRole,
-          lat: APP_CONFIG.geo.defaultLat,
-          lng: APP_CONFIG.geo.defaultLng,
-          geohash: encodeGeohash(
-            APP_CONFIG.geo.defaultLat,
-            APP_CONFIG.geo.defaultLng,
-            APP_CONFIG.geo.geohashPrecision
-          ),
-          areaName: APP_CONFIG.geo.defaultAreaName,
-          createdAt: new Date().toISOString(),
-        };
-        const created = await databases.createDocument(
-          DATABASE_ID,
-          COLLECTIONS.PROFILES,
-          currentAccount.$id,
-          newProfile,
-          [
-            Permission.read(Role.any()),
-            Permission.update(Role.user(currentAccount.$id)),
-            Permission.delete(Role.user(currentAccount.$id)),
-          ]
-        );
-        setProfile(created as unknown as Profile);
-        setActiveRole(chosenRole);
-      }
-    } catch (sessionErr: any) {
-      console.warn("Appwrite phone session fallback for presentation/starter tier:", sessionErr.message);
-      // Fallback for presentation when Appwrite Cloud Starter restricts SMS
-      const fallbackUser: AuthUser = {
-        $id: userId,
-        phone: lastPhoneRef.current,
-        name: chosenRole === "seller" ? "Fresh Producer" : "Produce Member",
-      };
-      setUser(fallbackUser);
-
-      try {
-        const doc = await databases.getDocument(
-          DATABASE_ID,
-          COLLECTIONS.PROFILES,
-          userId
-        );
-        const existing = doc as unknown as Profile;
-        setProfile(existing);
-        setActiveRole(existing.role === "seller" ? "seller" : "buyer");
-      } catch {
-        const localProfile: Profile = {
-          $id: userId,
-          userId,
-          phone: lastPhoneRef.current,
-          name: chosenRole === "seller" ? "Fresh Producer" : "Produce Member",
-          role: chosenRole,
-          lat: APP_CONFIG.geo.defaultLat,
-          lng: APP_CONFIG.geo.defaultLng,
-          geohash: encodeGeohash(
-            APP_CONFIG.geo.defaultLat,
-            APP_CONFIG.geo.defaultLng,
-            APP_CONFIG.geo.geohashPrecision
-          ),
-          areaName: APP_CONFIG.geo.defaultAreaName,
-          createdAt: new Date().toISOString(),
-        };
-        setProfile(localProfile);
-        setActiveRole(chosenRole);
-      }
     }
   };
 
@@ -401,20 +309,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile(null);
   };
 
-  const loginAsDemoUser = (profileId: string) => {
-    const found = DEMO_PROFILES.find((p) => p.userId === profileId);
-    if (found) {
-      localStorage.setItem(DEMO_MODE_STORAGE_KEY, found.userId);
-      setUser({
-        $id: found.userId,
-        name: found.name,
-        phone: found.phone,
-      });
-      setProfile(found);
-      setActiveRole(found.role === "seller" ? "seller" : "buyer");
-    }
-  };
-
   return (
     <AuthContext.Provider
       value={{
@@ -428,7 +322,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         updateProfile,
         logout,
         isDemoMode: isDemo,
-        loginAsDemoUser,
         activeRole,
         setActiveRole,
       }}

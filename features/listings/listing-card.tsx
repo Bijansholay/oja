@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Listing } from "@/lib/types";
 import { useCart } from "@/features/cart/cart-context";
 import { useI18n } from "@/lib/i18n/context";
+import { formatUnit } from "@/lib/i18n/translations";
 import { getProduceImageUrl } from "@/lib/appwrite/client";
 import { getEffectiveListingPrice } from "@/lib/pricing/seasonal";
 import { MapPin, Plus, Check, Sprout, ShoppingBag } from "lucide-react";
@@ -72,13 +73,13 @@ export function ListingCard({ listing, showDistance = true }: ListingCardProps) 
               </span>
             ) : (
               <span className="px-2.5 py-1 rounded-full bg-parchment/95 backdrop-blur-md text-[10px] font-semibold text-charcoal-muted shadow-sm border border-hairline/60">
-                {listing.areaName || "Fresh Farm"}
+                {listing.areaName || t.freshFarm}
               </span>
             )}
 
             {isSoldOut && (
               <span className="px-2.5 py-1 rounded-full bg-charcoal/90 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                Sold Out
+                {t.soldOut}
               </span>
             )}
           </div>
@@ -88,7 +89,7 @@ export function ListingCard({ listing, showDistance = true }: ListingCardProps) 
         <div className="p-4">
           <div className="flex items-center gap-1 text-[11px] font-medium text-forest mb-1">
             <Sprout className="w-3 h-3 flex-shrink-0" />
-            <span className="truncate">{listing.sellerName || "Direct from Grower"}</span>
+            <span className="truncate">{listing.sellerName || t.directFromGrower}</span>
           </div>
 
           <Link href={`/listings/${listing.$id}`} className="block group-hover:text-forest transition-colors">
@@ -111,7 +112,7 @@ export function ListingCard({ listing, showDistance = true }: ListingCardProps) 
               ₦{effectivePrice.toLocaleString()}
             </p>
             <p className="text-[11px] text-charcoal-muted font-normal -mt-0.5">
-              per {listing.unit} • {listing.quantityAvailable} left
+              {t.per} {formatUnit(listing.unit, t)} • {listing.quantityAvailable} {t.left}
             </p>
           </div>
 
@@ -128,22 +129,22 @@ export function ListingCard({ listing, showDistance = true }: ListingCardProps) 
                 ? "bg-forest-light text-forest border border-forest/30 hover:bg-forest hover:text-white"
                 : "bg-forest hover:bg-forest-hover text-parchment"
             }`}
-            aria-label={`Add ${listing.title} to basket`}
+            aria-label={`${t.addToBasket}: ${listing.title}`}
           >
             {isJustAdded ? (
               <>
                 <Check className="w-3.5 h-3.5" />
-                <span>Added</span>
+                <span>{t.addedShort}</span>
               </>
             ) : isInCart ? (
               <>
                 <ShoppingBag className="w-3.5 h-3.5" />
-                <span>In Basket ({cartItem?.qty})</span>
+                <span>{t.addedToBasket} ({cartItem?.qty})</span>
               </>
             ) : (
               <>
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add</span>
+                <span>{t.addShort}</span>
               </>
             )}
           </button>

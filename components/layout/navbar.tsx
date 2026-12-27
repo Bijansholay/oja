@@ -44,7 +44,7 @@ export function Navbar({ onOpenAreaPicker, currentAreaName }: NavbarProps) {
                     {t.appName}
                   </span>
                   <span className="text-[9px] sm:text-[10px] uppercase tracking-widest text-charcoal-muted font-medium hidden xs:inline-block">
-                    Farm Produce
+                    {t.farmProduceSubtitle}
                   </span>
                 </div>
               </Link>
@@ -55,7 +55,7 @@ export function Navbar({ onOpenAreaPicker, currentAreaName }: NavbarProps) {
                   onClick={onOpenAreaPicker}
                   type="button"
                   className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-parchment-soft hover:bg-parchment-deep border border-hairline text-xs text-charcoal font-medium transition-all max-w-[130px] sm:max-w-none flex-shrink"
-                  title="Change discovery location"
+                  title={t.changeLocation}
                 >
                   <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-forest flex-shrink-0" />
                   <span className="max-w-[65px] sm:max-w-[160px] truncate text-[10px] sm:text-xs">
@@ -74,7 +74,7 @@ export function Navbar({ onOpenAreaPicker, currentAreaName }: NavbarProps) {
                   type="button"
                   onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
                   className="px-2 sm:px-2.5 py-1 sm:py-1.5 text-xs font-semibold rounded-md border border-hairline bg-parchment-soft hover:bg-parchment-deep text-charcoal flex items-center gap-0.5 sm:gap-1 uppercase transition-colors"
-                  aria-label="Toggle language"
+                  aria-label={t.toggleLanguage}
                 >
                   <span>{locale}</span>
                   <ChevronDown className="w-2.5 h-2.5 sm:w-3 sm:h-3 opacity-60" />
@@ -115,7 +115,7 @@ export function Navbar({ onOpenAreaPicker, currentAreaName }: NavbarProps) {
                 type="button"
                 onClick={() => setIsOpen(true)}
                 className="relative p-1.5 sm:px-3 sm:py-2 rounded-md hover:bg-parchment-soft transition-colors flex items-center gap-1.5 text-charcoal"
-                aria-label="View basket"
+                aria-label={t.viewBasket}
               >
                 <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-forest" />
                 <span className="hidden sm:inline text-xs font-semibold">{t.basket}</span>
@@ -131,7 +131,7 @@ export function Navbar({ onOpenAreaPicker, currentAreaName }: NavbarProps) {
                 type="button"
                 onClick={() => setIsAuthOpen(true)}
                 className="p-1 sm:p-2 rounded-md hover:bg-parchment-soft transition-colors text-charcoal flex items-center gap-1.5"
-                title={user ? user.name || "My Account" : "Sign In"}
+                title={user ? user.name || t.myAccount : t.signIn}
               >
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-forest-light text-forest flex items-center justify-center font-bold text-xs">
                   {user ? (user.name ? user.name[0].toUpperCase() : "U") : <User className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useAuth } from "@/features/auth/auth-context";
 import { useI18n } from "@/lib/i18n/context";
+import { formatListingStatus, formatOrderStatus, formatUnit } from "@/lib/i18n/translations";
 import { Listing, Order, OrderStatus } from "@/lib/types";
 import { getSellerListings, updateProduceListing } from "@/features/listings/listing-actions";
 import { DEMO_ORDERS } from "@/lib/demo/store";
@@ -35,7 +36,7 @@ import {
 } from "lucide-react";
 
 export default function SellerDashboardPage() {
-  const { user, profile, isDemoMode, loginAsDemoUser } = useAuth();
+  const { user, profile, isDemoMode } = useAuth();
   const { t } = useI18n();
 
   const [listings, setListings] = useState<Listing[]>([]);
@@ -217,10 +218,10 @@ export default function SellerDashboardPage() {
               <Sprout className="w-7 h-7" />
             </div>
             <h2 className="font-serif text-2xl font-bold text-forest">
-              Farmer Operations Dashboard
+              {t.farmerDashboardTitle}
             </h2>
             <p className="text-xs text-charcoal-muted leading-relaxed max-w-md mx-auto">
-              Sign in to manage your farm produce listings, accept customer orders, and track direct doorstep deliveries across your local market area.
+              {t.farmerDashboardDesc}
             </p>
             <div className="pt-2">
               <button
@@ -228,7 +229,7 @@ export default function SellerDashboardPage() {
                 onClick={() => setIsAuthOpen(true)}
                 className="px-6 py-3 rounded-xl bg-forest hover:bg-forest-hover text-parchment font-semibold text-xs transition-all shadow-subtle"
               >
-                Sign In to Farm Dashboard
+                {t.signInFarmDashboard}
               </button>
             </div>
           </div>
@@ -252,10 +253,10 @@ export default function SellerDashboardPage() {
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-forest-light text-forest text-xs font-semibold mb-2">
               <Sprout className="w-3.5 h-3.5" />
-              <span>Grower Operations</span>
+              <span>{t.growerOperations}</span>
             </div>
             <h1 className="font-serif text-3xl font-bold text-forest">
-              {profile?.name || user?.name || "Farmer Dashboard"}
+              {profile?.name || user?.name || t.sellerDashboard}
             </h1>
             <p className="text-xs text-charcoal-muted mt-0.5">
               {profile?.areaName || APP_CONFIG.geo.defaultAreaName}
@@ -268,7 +269,7 @@ export default function SellerDashboardPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-forest hover:bg-forest-hover text-parchment font-semibold text-xs shadow-subtle transition-all"
             >
               <Plus className="w-4 h-4" />
-              <span>Post New Harvest</span>
+              <span>{t.postNewHarvest}</span>
             </Link>
           </div>
         </div>
@@ -277,35 +278,35 @@ export default function SellerDashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
           <div className="p-4 rounded-xl border border-hairline bg-white shadow-subtle">
             <div className="flex items-center justify-between text-charcoal-muted mb-1">
-              <span className="text-xs font-medium">Orders Volume (Sales)</span>
+              <span className="text-xs font-medium">{t.ordersVolume}</span>
               <TrendingUp className="w-4 h-4 text-forest" />
             </div>
             <p className="font-serif text-2xl font-bold text-forest">
               ₦{totalRevenue.toLocaleString()}
             </p>
-            <p className="text-[11px] text-charcoal-muted mt-1">Across all confirmed customer orders</p>
+            <p className="text-[11px] text-charcoal-muted mt-1">{t.ordersVolumeSub}</p>
           </div>
 
           <div className="p-4 rounded-xl border border-hairline bg-white shadow-subtle">
             <div className="flex items-center justify-between text-charcoal-muted mb-1">
-              <span className="text-xs font-medium">Awaiting Acceptance</span>
+              <span className="text-xs font-medium">{t.awaitingAcceptance}</span>
               <Clock className="w-4 h-4 text-ochre" />
             </div>
             <p className="font-serif text-2xl font-bold text-charcoal">
-              {pendingOrders.length} {pendingOrders.length === 1 ? "Order" : "Orders"}
+              {pendingOrders.length} {pendingOrders.length === 1 ? t.orderLabel : t.ordersLabel}
             </p>
-            <p className="text-[11px] text-charcoal-muted mt-1">Ready for packing and delivery</p>
+            <p className="text-[11px] text-charcoal-muted mt-1">{t.awaitingAcceptanceSub}</p>
           </div>
 
           <div className="p-4 rounded-xl border border-hairline bg-white shadow-subtle">
             <div className="flex items-center justify-between text-charcoal-muted mb-1">
-              <span className="text-xs font-medium">Active Harvests Listed</span>
+              <span className="text-xs font-medium">{t.activeHarvests}</span>
               <Sprout className="w-4 h-4 text-forest" />
             </div>
             <p className="font-serif text-2xl font-bold text-charcoal">
-              {listings.filter((l) => l.status === "active").length} Produce Types
+              {listings.filter((l) => l.status === "active").length} {t.produceTypes}
             </p>
-            <p className="text-[11px] text-charcoal-muted mt-1">Discoverable by nearby buyers</p>
+            <p className="text-[11px] text-charcoal-muted mt-1">{t.activeHarvestsSub}</p>
           </div>
         </div>
 
@@ -320,7 +321,7 @@ export default function SellerDashboardPage() {
                 : "border-transparent text-charcoal-muted hover:text-charcoal"
             }`}
           >
-            <span>Customer Orders</span>
+            <span>{t.customerOrders}</span>
             <span className="px-2 py-0.5 rounded-full bg-parchment-soft text-xs text-charcoal font-semibold">
               {orders.length}
             </span>
@@ -335,7 +336,7 @@ export default function SellerDashboardPage() {
                 : "border-transparent text-charcoal-muted hover:text-charcoal"
             }`}
           >
-            <span>My Farm Inventory</span>
+            <span>{t.myFarmInventory}</span>
             <span className="px-2 py-0.5 rounded-full bg-parchment-soft text-xs text-charcoal font-semibold">
               {listings.length}
             </span>
@@ -348,9 +349,9 @@ export default function SellerDashboardPage() {
             {orders.length === 0 ? (
               <div className="p-12 text-center rounded-xl border border-hairline bg-white">
                 <PackageCheck className="w-12 h-12 text-charcoal-muted mx-auto mb-3 opacity-40" />
-                <h3 className="font-serif text-lg font-bold text-forest">No orders received yet</h3>
+                <h3 className="font-serif text-lg font-bold text-forest">{t.noOrdersReceivedTitle}</h3>
                 <p className="text-xs text-charcoal-muted mt-1">
-                  When nearby buyers add your produce to their cart and checkout, their orders will appear here in realtime.
+                  {t.noOrdersReceivedDesc}
                 </p>
               </div>
             ) : (
@@ -384,7 +385,7 @@ export default function SellerDashboardPage() {
                                 : "bg-amber-100 text-amber-800"
                             }`}
                           >
-                            {order.status.replace(/_/g, " ")}
+                            {formatOrderStatus(order.status, t)}
                           </span>
                           <span className="text-xs text-charcoal-muted">
                             {new Date(order.createdAt).toLocaleTimeString([], {
@@ -394,17 +395,17 @@ export default function SellerDashboardPage() {
                           </span>
                         </div>
                         <h4 className="font-serif text-lg font-bold text-charcoal mt-1">
-                          Buyer: {order.buyer?.name || "Verified Customer"}
+                          {t.buyerLabel}: {order.buyer?.name || t.verifiedCustomer}
                         </h4>
                       </div>
 
                       <div className="text-right">
-                        <p className="text-xs text-charcoal-muted">Total Order Value</p>
+                        <p className="text-xs text-charcoal-muted">{t.totalOrderValue}</p>
                         <p className="font-serif text-xl font-bold text-forest">
                           ₦{order.total.toLocaleString()}
                         </p>
                         <span className="text-[11px] text-charcoal-muted font-medium">
-                          {order.paymentMethod === "online" ? "Paid Online (Paystack)" : "Pay on Delivery"}
+                          {order.paymentMethod === "online" ? t.paidOnlinePaystack : t.payOnDelivery}
                         </span>
                       </div>
                     </div>
@@ -414,14 +415,14 @@ export default function SellerDashboardPage() {
                       <div className="flex items-start gap-2">
                         <MapPin className="w-4 h-4 text-forest flex-shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-bold text-charcoal">Delivery Address:</p>
+                          <p className="font-bold text-charcoal">{t.deliveryAddressLabel}:</p>
                           <p className="text-charcoal-muted">{order.deliveryAddress}</p>
                         </div>
                       </div>
 
                       {order.buyerNote && (
                         <div>
-                          <p className="font-bold text-charcoal">Customer Note:</p>
+                          <p className="font-bold text-charcoal">{t.customerNoteLabel}:</p>
                           <p className="text-charcoal-muted italic">&ldquo;{order.buyerNote}&rdquo;</p>
                         </div>
                       )}
@@ -429,7 +430,7 @@ export default function SellerDashboardPage() {
 
                     {/* Items */}
                     <div className="space-y-1.5">
-                      <p className="text-xs font-bold text-charcoal">Ordered Produce:</p>
+                      <p className="text-xs font-bold text-charcoal">{t.orderedProduceLabel}:</p>
                       {order.items?.map((item, idx) => (
                         <div
                           key={idx}
@@ -456,7 +457,7 @@ export default function SellerDashboardPage() {
                             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
                           >
                             <MessageCircle className="w-3.5 h-3.5" />
-                            <span>Chat on WhatsApp</span>
+                            <span>{t.chatOnWhatsApp}</span>
                           </a>
                         )}
 
@@ -466,7 +467,7 @@ export default function SellerDashboardPage() {
                             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-hairline bg-white hover:bg-parchment-soft text-charcoal text-xs font-semibold transition-colors"
                           >
                             <Phone className="w-3.5 h-3.5 text-forest" />
-                            <span>Call Buyer</span>
+                            <span>{t.callBuyer}</span>
                           </a>
                         )}
                       </div>
@@ -479,14 +480,14 @@ export default function SellerDashboardPage() {
                               onClick={() => handleUpdateOrderStatus(order.$id, "accepted")}
                               className="px-4 py-2 rounded-lg bg-forest hover:bg-forest-hover text-parchment text-xs font-semibold shadow-subtle transition-colors"
                             >
-                              Accept Order
+                              {t.acceptOrder}
                             </button>
                             <button
                               type="button"
                               onClick={() => handleUpdateOrderStatus(order.$id, "declined")}
                               className="px-3 py-2 rounded-lg border border-hairline bg-white hover:bg-red-50 text-red-700 text-xs font-semibold transition-colors"
                             >
-                              Decline
+                              {t.decline}
                             </button>
                           </>
                         )}
@@ -498,7 +499,7 @@ export default function SellerDashboardPage() {
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold shadow-subtle transition-colors"
                           >
                             <Truck className="w-3.5 h-3.5" />
-                            <span>Mark Out for Delivery</span>
+                            <span>{t.markOutForDelivery}</span>
                           </button>
                         )}
 
@@ -509,14 +510,14 @@ export default function SellerDashboardPage() {
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-subtle transition-colors"
                           >
                             <CheckCircle className="w-3.5 h-3.5" />
-                            <span>Confirm Delivery Complete</span>
+                            <span>{t.confirmDeliveryComplete}</span>
                           </button>
                         )}
 
                         {order.status === "completed" && (
                           <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
                             <CheckCircle className="w-4 h-4" />
-                            Delivered & Closed
+                            {t.deliveredClosed}
                           </span>
                         )}
                       </div>
@@ -555,7 +556,7 @@ export default function SellerDashboardPage() {
                           : "bg-charcoal/80 text-parchment"
                       }`}
                     >
-                      {item.status.replace(/_/g, " ")}
+                      {formatListingStatus(item.status, t)}
                     </span>
                   </div>
                 </div>
@@ -567,24 +568,24 @@ export default function SellerDashboardPage() {
                     </h3>
                     <p className="font-semibold text-sm text-charcoal mt-0.5">
                       ₦{item.price.toLocaleString()}{" "}
-                      <span className="text-xs font-normal text-charcoal-muted">/ {item.unit}</span>
+                      <span className="text-xs font-normal text-charcoal-muted">/ {formatUnit(item.unit, t)}</span>
                     </p>
                     <p className="text-xs text-charcoal-muted mt-1">
-                      Available Stock: <span className="font-bold text-charcoal">{item.quantityAvailable}</span> {item.unit}s
+                      {t.availableStock}: <span className="font-bold text-charcoal">{item.quantityAvailable}</span> {formatUnit(item.unit, t)}
                     </p>
                   </div>
 
                   <div className="pt-2 border-t border-hairline flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <button type="button" onClick={() => { setListingEditError(null); setEditingListing(item); }} className="text-xs font-semibold text-forest hover:underline inline-flex items-center gap-1">
-                        <Pencil className="w-3.5 h-3.5" /> Manage
+                        <Pencil className="w-3.5 h-3.5" /> {t.manage}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleToggleListingStatus(item.$id, item.status)}
                         className="text-xs font-semibold text-charcoal-muted hover:underline"
                       >
-                        {item.status === "active" ? "Sold out" : "Activate"}
+                        {item.status === "active" ? t.soldOut : t.activate}
                       </button>
                     </div>
 
@@ -592,7 +593,7 @@ export default function SellerDashboardPage() {
                       href={`/listings/${item.$id}`}
                       className="text-xs text-charcoal-muted hover:text-charcoal flex items-center gap-0.5"
                     >
-                      <span>View</span>
+                      <span>{t.view}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -607,31 +608,31 @@ export default function SellerDashboardPage() {
       {editingListing && <div className="fixed inset-0 z-[70] bg-charcoal/50 p-3 sm:p-6 flex items-center justify-center" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !isSavingListing) setEditingListing(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="manage-listing-title" className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-parchment p-5 sm:p-6 shadow-dropdown">
           <div className="flex items-start justify-between gap-3 mb-5">
-            <div><h2 id="manage-listing-title" className="font-serif text-2xl font-bold text-forest">Manage produce</h2><p className="text-xs text-charcoal-muted mt-1">Changes update this listing in your marketplace.</p></div>
-            <button type="button" aria-label="Close" disabled={isSavingListing} onClick={() => setEditingListing(null)} className="p-2 rounded-lg hover:bg-parchment-soft"><X className="w-4 h-4" /></button>
+            <div><h2 id="manage-listing-title" className="font-serif text-2xl font-bold text-forest">{t.manageProduce}</h2><p className="text-xs text-charcoal-muted mt-1">{t.manageProduceDesc}</p></div>
+            <button type="button" aria-label={t.close} disabled={isSavingListing} onClick={() => setEditingListing(null)} className="p-2 rounded-lg hover:bg-parchment-soft"><X className="w-4 h-4" /></button>
           </div>
           {listingEditError && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">{listingEditError}</p>}
           <form onSubmit={handleSaveListing} className="space-y-4">
-            <label className="block text-xs font-semibold">Produce name<input name="title" required maxLength={80} defaultValue={editingListing.title} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
-            <label className="block text-xs font-semibold">Description<textarea name="description" required maxLength={800} rows={3} defaultValue={editingListing.description} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
+            <label className="block text-xs font-semibold">{t.produceNameLabel}<input name="title" required maxLength={80} defaultValue={editingListing.title} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
+            <label className="block text-xs font-semibold">{t.descriptionLabel}<textarea name="description" required maxLength={800} rows={3} defaultValue={editingListing.description} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="text-xs font-semibold">Price (₦)<input name="price" type="number" min="1" max={APP_CONFIG.orders.maxListingPriceNaira} required defaultValue={editingListing.price} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
-              <label className="text-xs font-semibold">Unit<select name="unit" defaultValue={editingListing.unit} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm">{["kg", "bag", "crate", "piece", "bunch"].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></label>
-              <label className="text-xs font-semibold">Stock quantity<input name="quantityAvailable" type="number" min="0" step="1" required defaultValue={editingListing.quantityAvailable} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold">{t.priceNairaLabel}<input name="price" type="number" min="1" max={APP_CONFIG.orders.maxListingPriceNaira} required defaultValue={editingListing.price} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold">{t.unitLabel}<select name="unit" defaultValue={editingListing.unit} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm">{["kg", "bag", "crate", "piece", "bunch"].map((unit) => <option key={unit} value={unit}>{formatUnit(unit, t)}</option>)}</select></label>
+              <label className="text-xs font-semibold">{t.stockQtyLabel}<input name="quantityAvailable" type="number" min="0" step="1" required defaultValue={editingListing.quantityAvailable} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2.5 text-sm" /></label>
             </div>
             <fieldset className="rounded-xl border border-hairline bg-white p-3 space-y-3">
-              <legend className="px-1 text-xs font-bold text-forest">Seasonal pricing (optional)</legend>
-              <p className="text-[11px] text-charcoal-muted">Use one seasonal price method with a start and end date, or leave the fields blank.</p>
+              <legend className="px-1 text-xs font-bold text-forest">{t.seasonalPricingLegend}</legend>
+              <p className="text-[11px] text-charcoal-muted">{t.seasonalPricingHelp}</p>
               <div className="grid grid-cols-2 gap-3">
-                <label className="text-xs font-semibold">Fixed seasonal price (₦)<input name="seasonalPrice" type="number" min="1" defaultValue={editingListing.seasonalPrice ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
-                <label className="text-xs font-semibold">Seasonal adjustment (%)<input name="seasonalAdjustmentPercent" type="number" min="-90" max="500" defaultValue={editingListing.seasonalAdjustmentPercent ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
-                <label className="text-xs font-semibold">Starts<input name="seasonStart" type="date" defaultValue={editingListing.seasonStart ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
-                <label className="text-xs font-semibold">Ends<input name="seasonEnd" type="date" defaultValue={editingListing.seasonEnd ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
+                <label className="text-xs font-semibold">{t.fixedSeasonalPrice}<input name="seasonalPrice" type="number" min="1" defaultValue={editingListing.seasonalPrice ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
+                <label className="text-xs font-semibold">{t.seasonalAdjustmentPct}<input name="seasonalAdjustmentPercent" type="number" min="-90" max="500" defaultValue={editingListing.seasonalAdjustmentPercent ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
+                <label className="text-xs font-semibold">{t.startsLabel}<input name="seasonStart" type="date" defaultValue={editingListing.seasonStart ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
+                <label className="text-xs font-semibold">{t.endsLabel}<input name="seasonEnd" type="date" defaultValue={editingListing.seasonEnd ?? ""} className="mt-1 w-full rounded-lg border border-hairline px-3 py-2 text-sm" /></label>
               </div>
             </fieldset>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" disabled={isSavingListing} onClick={() => setEditingListing(null)} className="rounded-lg border border-hairline px-4 py-2.5 text-xs font-semibold">Cancel</button>
-              <button type="submit" disabled={isSavingListing} className="rounded-lg bg-forest px-4 py-2.5 text-xs font-semibold text-parchment inline-flex items-center gap-1.5 disabled:opacity-60"><Save className="w-3.5 h-3.5" />{isSavingListing ? "Saving…" : "Save changes"}</button>
+              <button type="button" disabled={isSavingListing} onClick={() => setEditingListing(null)} className="rounded-lg border border-hairline px-4 py-2.5 text-xs font-semibold">{t.cancel}</button>
+              <button type="submit" disabled={isSavingListing} className="rounded-lg bg-forest px-4 py-2.5 text-xs font-semibold text-parchment inline-flex items-center gap-1.5 disabled:opacity-60"><Save className="w-3.5 h-3.5" />{isSavingListing ? t.saving : t.saveChanges}</button>
             </div>
           </form>
         </section>

@@ -186,7 +186,7 @@ export function ListingFeed({
           >
             <MapPin className="w-3.5 h-3.5 text-forest flex-shrink-0" />
             <span className="font-semibold truncate">{userAreaName}</span>
-            <span className="text-charcoal-muted font-normal flex-shrink-0">• within {radiusKm} km</span>
+            <span className="text-charcoal-muted font-normal flex-shrink-0">• {t.withinKm.replace("{r}", String(radiusKm))}</span>
           </button>
         </div>
       </div>
@@ -206,7 +206,7 @@ export function ListingFeed({
             onClick={() => setSearchQuery("")}
             className="absolute right-4 top-3.5 text-xs text-charcoal-muted hover:text-charcoal"
           >
-            Clear
+            {t.clear}
           </button>
         )}
       </div>
@@ -258,7 +258,7 @@ export function ListingFeed({
             <MapPin className="w-8 h-8 opacity-60" />
           </div>
           <h3 className="font-serif text-xl font-bold text-forest mb-2">
-            {activeTab === "nearby" ? "Nothing nearby yet" : "No harvests found"}
+            {activeTab === "nearby" ? t.emptyNearbyTitle : t.emptyAllTitle}
           </h3>
           <p className="text-xs text-charcoal-muted leading-relaxed mb-6">
             {activeTab === "nearby" ? t.emptyNearby : t.emptyAll}
@@ -271,7 +271,7 @@ export function ListingFeed({
                 onClick={() => onRadiusChange(radiusKm >= 30 ? 50 : 30)}
                 className="px-4 py-2 rounded-lg bg-forest text-parchment text-xs font-semibold hover:bg-forest-hover shadow-subtle transition-colors"
               >
-                Widen to {radiusKm >= 30 ? "50 km" : "30 km"} Radius
+                {t.widenRadius.replace("{r}", String(radiusKm >= 30 ? 50 : 30))}
               </button>
             )}
 
@@ -284,7 +284,7 @@ export function ListingFeed({
               }}
               className="px-4 py-2 rounded-lg border border-hairline bg-parchment-soft text-charcoal text-xs font-semibold hover:bg-parchment-deep transition-colors"
             >
-              Browse All Produce
+              {t.browseAllProduce}
             </button>
           </div>
         </div>

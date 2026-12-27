@@ -42,26 +42,25 @@ export default function HomePage() {
           <div className="relative z-10 p-5 sm:p-8 md:p-10 md:col-span-7 flex flex-col justify-center space-y-3 sm:space-y-4">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-hover border border-forest-muted text-[11px] font-semibold text-parchment-soft w-fit">
               <Sprout className="w-3.5 h-3.5 text-ochre" />
-              <span>Hyperlocal Farm Fresh Produce</span>
+              <span>{t.heroBadge}</span>
             </div>
 
             <h1 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight break-words">
-              Straight from the soil to your kitchen.
+              {t.heroTitle}
             </h1>
 
             <p className="text-xs sm:text-sm text-parchment/85 leading-relaxed max-w-xl">
-              Fresh tomatoes from Epe, new yams from Benue, crisp ugu from Sangotedo.
-              Delivered directly by the farmers who harvest them.
+              {t.heroSubtitle}
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] text-parchment/75">
               <span className="flex items-center gap-1.5">
                 <Truck className="w-3.5 h-3.5 text-ochre" />
-                Farmer Direct Delivery
+                {t.heroDelivery}
               </span>
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-ochre" />
-                Pay on Delivery or Card
+                {t.heroPayment}
               </span>
             </div>
           </div>
@@ -70,7 +69,7 @@ export default function HomePage() {
           <div className="relative md:col-span-5 h-60 sm:h-72 md:h-auto min-h-[220px] md:min-h-full overflow-hidden">
             <Image
               src="/images/hero-farmer.jpg"
-              alt="Local farmer inspecting fresh harvest in greenhouse"
+              alt={t.heroImageAlt}
               fill
               priority
               className="object-cover object-center"
@@ -82,7 +81,7 @@ export default function HomePage() {
             {/* Verification badge on image */}
             <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-10 px-2.5 py-1 rounded-full bg-forest/85 backdrop-blur-md border border-white/10 text-[10px] text-parchment-soft font-medium shadow-sm flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Verified Grower Direct</span>
+              <span>{t.heroVerified}</span>
             </div>
           </div>
         </section>

@@ -3,9 +3,8 @@
 import React, { useState } from "react";
 import { useAuth } from "@/features/auth/auth-context";
 import { useI18n } from "@/lib/i18n/context";
-import { DEMO_PROFILES } from "@/lib/demo/store";
 import { normalizePhoneNumber } from "@/lib/validation/schemas";
-import { X, Smartphone, Mail, ArrowRight, ShieldCheck, UserCheck } from "lucide-react";
+import { X, Smartphone, Mail, ArrowRight, ShieldCheck } from "lucide-react";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -22,12 +21,10 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
     sendEmailOtp,
     verifyEmailOtp,
     logout,
-    loginAsDemoUser,
-    isDemoMode,
   } = useAuth();
   const { t } = useI18n();
 
-  const [authMethod, setAuthMethod] = useState<"phone" | "email">("phone");
+  const [authMethod, setAuthMethod] = useState<"email" | "phone">("email");
   const [step, setStep] = useState<"input" | "verify">("input");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
@@ -102,7 +99,7 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
           onClick={onClose}
           type="button"
           className="absolute top-4 right-4 p-2 text-charcoal-muted hover:text-charcoal rounded-full hover:bg-parchment-soft transition-colors"
-          aria-label="Close dialog"
+          aria-label={t.close}
         >
           <X className="w-5 h-5" />
         </button>
@@ -116,7 +113,7 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
               </div>
               <div>
                 <h3 className="font-serif text-xl font-bold text-forest">
-                  {profile?.name || user.name || "Produce Member"}
+                  {profile?.name || user.name || t.produceMember}
                 </h3>
                 <p className="text-xs text-charcoal-muted">
                   {profile?.phone || user.phone || user.email} • {profile?.areaName || "Lagos, Nigeria"}
@@ -126,12 +123,12 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
 
             <div className="p-4 rounded-lg bg-parchment-soft border border-hairline space-y-2 text-xs text-charcoal">
               <div className="flex justify-between">
-                <span className="text-charcoal-muted">Role:</span>
-                <span className="font-semibold capitalize">{profile?.role || "Buyer"}</span>
+                <span className="text-charcoal-muted">{t.roleLabel}:</span>
+                <span className="font-semibold capitalize">{profile?.role || "buyer"}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-charcoal-muted">Registered area:</span>
-                <span className="font-semibold">{profile?.areaName || "Not set"}</span>
+                <span className="text-charcoal-muted">{t.registeredAreaLabel}:</span>
+                <span className="font-semibold">{profile?.areaName || t.notSet}</span>
               </div>
             </div>
 
@@ -144,7 +141,7 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
                 }}
                 className="w-full py-2.5 rounded-lg border border-hairline bg-white hover:bg-parchment-soft text-charcoal font-medium text-xs transition-colors"
               >
-                Sign Out
+                {t.signOut}
               </button>
             </div>
           </div>
@@ -154,15 +151,13 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
             <div className="mb-4">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-forest-light text-forest text-xs font-semibold mb-2">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Hyperlocal Farmers Network</span>
+                <span>{t.hyperlocalNetwork}</span>
               </div>
               <h2 className="font-serif text-2xl font-bold text-forest">
-                Welcome to {t.appName}
+                {t.welcomeToOja}
               </h2>
               <p className="text-xs text-charcoal-muted mt-1">
-                {authMethod === "email"
-                  ? "Enter your email address to receive an instant 6-digit code. No password needed."
-                  : "Enter your phone or test number for a 6-digit verification code."}
+                {authMethod === "email" ? t.authEmailDesc : t.authPhoneDesc}
               </p>
             </div>
 
@@ -181,7 +176,7 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
                 }`}
               >
                 <Mail className="w-3.5 h-3.5" />
-                <span>Email Code</span>
+                <span>{t.emailCodeTab}</span>
               </button>
 
               <button
@@ -197,7 +192,7 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5" />
-                <span>Phone Number</span>
+                <span>{t.phoneNumberTab}</span>
               </button>
             </div>
 
@@ -212,7 +207,7 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
                 {authMethod === "email" ? (
                   <div>
                     <label className="block text-xs font-semibold text-charcoal mb-1">
-                      Email Address
+                      {t.emailAddressLabel}
                     </label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-charcoal-muted absolute left-3 top-3.5" />
@@ -227,13 +222,13 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
                       />
                     </div>
                     <span className="text-[11px] text-charcoal-muted mt-1 block">
-                      A 6-digit one-time code will be sent to your inbox.
+                      {t.emailOtpHint}
                     </span>
                   </div>
                 ) : (
                   <div>
                     <label className="block text-xs font-semibold text-charcoal mb-1">
-                      Phone Number (or Appwrite Test Number)
+                      {t.phoneNumberLabel}
                     </label>
                     <div className="relative">
                       <Smartphone className="w-4 h-4 text-charcoal-muted absolute left-3 top-3.5" />
@@ -248,7 +243,7 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
                       />
                     </div>
                     <span className="text-[11px] text-charcoal-muted mt-1 block">
-                      Local mobile (080...) or international format (+234...)
+                      {t.phoneOtpHint}
                     </span>
                   </div>
                 )}
@@ -259,10 +254,10 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
                   className="w-full py-3 rounded-lg bg-forest hover:bg-forest-hover text-parchment font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-subtle disabled:opacity-60"
                 >
                   {isLoading ? (
-                    <span>Sending code...</span>
+                    <span>{t.sendingCode}</span>
                   ) : (
                     <>
-                      <span>{authMethod === "email" ? "Send Email Code" : "Continue with SMS Code"}</span>
+                      <span>{authMethod === "email" ? t.sendEmailCode : t.continueSmsCode}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -272,25 +267,20 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
               <form onSubmit={handleVerifyOtp} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-charcoal mb-1">
-                    Enter 6-digit Code
+                    {t.enterSixDigitCode}
                   </label>
                   <input
                     type="text"
                     maxLength={6}
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value)}
-                    placeholder="123456"
+                    placeholder="••••••"
                     autoFocus
                     required
                     className="w-full text-center tracking-widest font-mono text-xl py-2.5 rounded-lg border border-hairline bg-white text-charcoal focus:border-forest outline-none transition-all"
                   />
                   <span className="text-[11px] text-charcoal-muted mt-1 block">
-                    Sent to {authMethod === "phone" ? phoneNumber : email}
-                    {authMethod === "phone" && (
-                      <span className="text-forest block mt-0.5 font-medium">
-                        (For demo / test numbers: enter 123456)
-                      </span>
-                    )}
+                    {t.sentTo} {authMethod === "phone" ? phoneNumber : email}
                   </span>
                 </div>
 
@@ -299,7 +289,7 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
                   disabled={isLoading}
                   className="w-full py-3 rounded-lg bg-forest hover:bg-forest-hover text-parchment font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-subtle disabled:opacity-60"
                 >
-                  {isLoading ? "Verifying..." : "Verify & Sign In"}
+                  {isLoading ? t.verifying : t.verifySignIn}
                 </button>
 
                 <button
@@ -307,37 +297,9 @@ export function AuthModal({ isOpen, onClose, defaultRole = "buyer" }: AuthModalP
                   onClick={() => setStep("input")}
                   className="w-full text-xs text-charcoal-muted hover:text-charcoal text-center"
                 >
-                  Change {authMethod === "phone" ? "phone number" : "email"}
+                  {authMethod === "phone" ? t.changePhone : t.changeEmail}
                 </button>
               </form>
-            )}
-
-            {/* Quick Demo Switcher (only in demo mode) */}
-            {isDemoMode && (
-              <div className="mt-6 pt-4 border-t border-hairline">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-charcoal-muted mb-2">
-                  <UserCheck className="w-3.5 h-3.5 text-forest" />
-                  <span>Instant Demo Switcher</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {DEMO_PROFILES.slice(0, 4).map((p) => (
-                    <button
-                      key={p.userId}
-                      type="button"
-                      onClick={() => {
-                        loginAsDemoUser(p.userId);
-                        onClose();
-                      }}
-                      className="p-2 rounded-lg border border-hairline bg-white hover:bg-parchment-soft text-left transition-colors"
-                    >
-                      <p className="text-xs font-bold text-forest truncate">{p.name}</p>
-                      <p className="text-[10px] text-charcoal-muted capitalize">
-                        {p.role} ({p.areaName.split(",")[0].trim()})
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              </div>
             )}
           </div>
         )}

@@ -9,6 +9,7 @@ import { Listing } from "@/lib/types";
 import { getListingById } from "@/features/listings/listing-actions";
 import { useCart } from "@/features/cart/cart-context";
 import { useI18n } from "@/lib/i18n/context";
+import { formatUnit } from "@/lib/i18n/translations";
 import { getProduceImageUrl } from "@/lib/appwrite/client";
 import { APP_CONFIG } from "@/lib/config";
 import { getEffectiveListingPrice } from "@/lib/pricing/seasonal";
@@ -80,15 +81,15 @@ export default function ListingDetailPage() {
       <>
         <Navbar />
         <main className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
-          <h2 className="font-serif text-2xl font-bold text-forest">Produce Not Found</h2>
+          <h2 className="font-serif text-2xl font-bold text-forest">{t.produceNotFound}</h2>
           <p className="text-xs text-charcoal-muted">
-            This produce listing may have been sold out or archived by the grower.
+            {t.produceNotFoundDesc}
           </p>
           <Link
             href="/"
             className="inline-flex px-5 py-2.5 rounded-lg bg-forest text-parchment font-semibold text-xs shadow-subtle"
           >
-            Return to Marketplace
+            {t.returnToMarketplace}
           </Link>
         </main>
       </>
@@ -142,7 +143,7 @@ export default function ListingDetailPage() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-hairline shadow-subtle text-xs font-semibold text-forest hover:bg-parchment-soft transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to produce feed</span>
+            <span>{t.backToFeed}</span>
           </Link>
         </div>
 
@@ -163,7 +164,7 @@ export default function ListingDetailPage() {
               {isSoldOut && (
                 <div className="absolute inset-0 bg-charcoal/40 backdrop-blur-xs flex items-center justify-center">
                   <span className="px-4 py-2 rounded-full bg-charcoal text-white font-bold text-sm uppercase tracking-wider">
-                    Sold Out
+                    {t.soldOut}
                   </span>
                 </div>
               )}
@@ -173,19 +174,19 @@ export default function ListingDetailPage() {
             <div className="hidden md:block p-4 rounded-xl bg-white border border-hairline shadow-subtle space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-forest">
                 <ShieldCheck className="w-4 h-4 text-forest" />
-                <span>Harvest Freshness Guarantee</span>
+                <span>{t.freshnessTitle}</span>
               </div>
               <p className="text-xs text-charcoal-muted leading-relaxed">
-                Picked direct from local soils. Inspected for ripeness and firm texture before packing.
+                {t.freshnessDesc}
               </p>
               <div className="pt-2 border-t border-hairline flex items-center justify-between text-[11px] text-charcoal-muted">
                 <span className="flex items-center gap-1">
                   <Truck className="w-3.5 h-3.5 text-ochre" />
-                  Direct farmer delivery
+                  {t.directDelivery}
                 </span>
                 <span className="flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-ochre" />
-                  Same-day or next-dawn
+                  {t.sameDayDelivery}
                 </span>
               </div>
             </div>
@@ -201,7 +202,7 @@ export default function ListingDetailPage() {
                     <Sprout className="w-5 h-5 text-forest" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-forest">{listing.sellerName || "Local Farm"}</p>
+                    <p className="text-xs font-bold text-forest">{listing.sellerName || t.localFarm}</p>
                     <p className="text-[11px] text-charcoal-muted flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-terracotta flex-shrink-0" />
                       <span>{listing.areaName || APP_CONFIG.geo.defaultAreaName}</span>
@@ -217,7 +218,7 @@ export default function ListingDetailPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition-colors"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
-                    <span>Ask Farmer</span>
+                    <span>{t.askFarmer}</span>
                   </a>
                 )}
               </div>
@@ -233,13 +234,13 @@ export default function ListingDetailPage() {
                     ₦{effectivePrice.toLocaleString()}
                   </span>
                   <span className="text-sm text-charcoal-muted">
-                    per {listing.unit}
+                    {t.per} {formatUnit(listing.unit, t)}
                   </span>
                 </div>
 
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-parchment-soft border border-hairline text-xs text-charcoal">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                  <span>Available on farm: <strong className="font-bold text-charcoal">{listing.quantityAvailable}</strong> {listing.unit}s</span>
+                  <span>{t.availableOnFarm}: <strong className="font-bold text-charcoal">{listing.quantityAvailable}</strong> {formatUnit(listing.unit, t)}</span>
                 </div>
               </div>
             </div>
@@ -247,7 +248,7 @@ export default function ListingDetailPage() {
             {/* Description */}
             <div className="space-y-1.5">
               <h3 className="text-xs font-bold uppercase tracking-wider text-charcoal-muted">
-                About this harvest
+                {t.aboutHarvest}
               </h3>
               <p className="text-sm text-charcoal leading-relaxed whitespace-pre-line">
                 {listing.description}
@@ -258,19 +259,19 @@ export default function ListingDetailPage() {
             <div className="md:hidden p-4 rounded-xl bg-white border border-hairline shadow-subtle space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-forest">
                 <ShieldCheck className="w-4 h-4 text-forest" />
-                <span>Harvest Freshness Guarantee</span>
+                <span>{t.freshnessTitle}</span>
               </div>
               <p className="text-xs text-charcoal-muted leading-relaxed">
-                Picked direct from local soils. Inspected for ripeness and firm texture before packing.
+                {t.freshnessDesc}
               </p>
               <div className="pt-2 border-t border-hairline flex items-center justify-between text-[11px] text-charcoal-muted">
                 <span className="flex items-center gap-1">
                   <Truck className="w-3.5 h-3.5 text-ochre" />
-                  Direct farmer delivery
+                  {t.directDelivery}
                 </span>
                 <span className="flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-ochre" />
-                  Same-day or next-dawn
+                  {t.sameDayDelivery}
                 </span>
               </div>
             </div>
@@ -279,14 +280,14 @@ export default function ListingDetailPage() {
             {!isSoldOut && (
               <div className="hidden sm:block p-5 rounded-2xl bg-parchment-soft border border-hairline space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-charcoal">Select Quantity:</span>
+                  <span className="text-xs font-bold text-charcoal">{t.selectQuantity}</span>
                   <div className="inline-flex items-center border border-hairline rounded-lg bg-white shadow-subtle">
                     <button
                       type="button"
                       disabled={qty <= 1}
                       onClick={() => setQty(Math.max(1, qty - 1))}
                       className="touch-target px-3 py-1 text-charcoal-muted hover:text-charcoal disabled:opacity-30"
-                      aria-label="Decrease quantity"
+                      aria-label={t.decreaseQty}
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
@@ -298,7 +299,7 @@ export default function ListingDetailPage() {
                       disabled={qty >= listing.quantityAvailable}
                       onClick={() => setQty(Math.min(listing.quantityAvailable, qty + 1))}
                       className="touch-target px-3 py-1 text-charcoal-muted hover:text-charcoal disabled:opacity-30"
-                      aria-label="Increase quantity"
+                      aria-label={t.increaseQty}
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -306,7 +307,7 @@ export default function ListingDetailPage() {
                 </div>
 
                 <div className="flex items-center justify-between text-xs pt-1">
-                  <span className="text-charcoal-muted">Subtotal:</span>
+                  <span className="text-charcoal-muted">{t.subtotal}:</span>
                   <span className="font-serif text-xl font-bold text-forest">
                     ₦{(effectivePrice * qty).toLocaleString()}
                   </span>
@@ -325,7 +326,7 @@ export default function ListingDetailPage() {
                     {isAdded ? (
                       <>
                         <Check className="w-4 h-4" />
-                        <span>Added to Basket</span>
+                        <span>{t.addedToBasket}</span>
                       </>
                     ) : (
                       <>
@@ -352,9 +353,9 @@ export default function ListingDetailPage() {
                 <Star className="w-4 h-4 fill-ochre" />
                 <span>4.9</span>
               </div>
-              <span>Verified local harvests</span>
+              <span>{t.verifiedHarvests}</span>
               <span>•</span>
-              <span>100% grower direct</span>
+              <span>{t.growerDirect}</span>
             </div>
           </div>
         </div>
@@ -365,7 +366,7 @@ export default function ListingDetailPage() {
         <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-hairline p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-dropdown flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="text-[10px] text-charcoal-muted uppercase font-bold tracking-wider block">
-              Subtotal
+              {t.subtotal}
             </span>
             <span className="font-serif text-lg font-bold text-forest truncate block">
               ₦{(effectivePrice * qty).toLocaleString()}
@@ -380,7 +381,7 @@ export default function ListingDetailPage() {
                 disabled={qty <= 1}
                 onClick={() => setQty(Math.max(1, qty - 1))}
                 className="w-8 h-8 flex items-center justify-center text-charcoal-muted active:bg-hairline disabled:opacity-30"
-                aria-label="Decrease quantity"
+                aria-label={t.decreaseQty}
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -390,7 +391,7 @@ export default function ListingDetailPage() {
                 disabled={qty >= listing.quantityAvailable}
                 onClick={() => setQty(Math.min(listing.quantityAvailable, qty + 1))}
                 className="w-8 h-8 flex items-center justify-center text-charcoal-muted active:bg-hairline disabled:opacity-30"
-                aria-label="Increase quantity"
+                aria-label={t.increaseQty}
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -409,12 +410,12 @@ export default function ListingDetailPage() {
               {isAdded ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  <span>Added</span>
+                  <span>{t.addedShort}</span>
                 </>
               ) : (
                 <>
                   <ShoppingBag className="w-3.5 h-3.5" />
-                  <span>Add to Basket</span>
+                  <span>{t.addToBasket}</span>
                 </>
               )}
             </button>
@@ -423,7 +424,7 @@ export default function ListingDetailPage() {
       ) : (
         <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-hairline p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-dropdown text-center">
           <span className="inline-block w-full py-2.5 rounded-lg bg-charcoal/10 text-charcoal font-bold text-xs uppercase tracking-wider">
-            Sold Out
+            {t.soldOut}
           </span>
         </div>
       )}

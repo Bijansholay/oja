@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X, MapPin, Check, Navigation } from "lucide-react";
 import { APP_CONFIG } from "@/lib/config";
+import { useI18n } from "@/lib/i18n/context";
 
 export interface AreaOption {
   name: string;
@@ -32,6 +33,7 @@ export function AreaPickerModal({
   radiusKm,
   onRadiusChange,
 }: AreaPickerModalProps) {
+  const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
   const [isDetectingGps, setIsDetectingGps] = useState(false);
 
@@ -47,7 +49,7 @@ export function AreaPickerModal({
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           onSelectArea({
-            name: "My GPS Location",
+            name: t.myGpsLocation,
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
           });
@@ -56,7 +58,7 @@ export function AreaPickerModal({
         },
         () => {
           setIsDetectingGps(false);
-          alert("Could not access GPS location. Please choose an area below.");
+          alert(t.gpsFailed);
         },
         { timeout: 7000 }
       );
@@ -69,14 +71,15 @@ export function AreaPickerModal({
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-hairline">
           <div>
-            <h3 className="font-serif text-xl font-bold text-forest">Discovery Location</h3>
+            <h3 className="font-serif text-xl font-bold text-forest">{t.discoveryLocation}</h3>
             <p className="text-xs text-charcoal-muted mt-0.5">
-              Select your neighbourhood or farm district
+              {t.discoveryLocationDesc}
             </p>
           </div>
           <button
             onClick={onClose}
             type="button"
+            aria-label={t.close}
             className="p-1.5 text-charcoal-muted hover:text-charcoal rounded-full hover:bg-parchment-soft"
           >
             <X className="w-5 h-5" />
@@ -92,14 +95,14 @@ export function AreaPickerModal({
             className="w-full py-2.5 px-3.5 rounded-lg border border-forest/30 bg-forest-light hover:bg-forest hover:text-white text-forest text-xs font-semibold flex items-center justify-center gap-2 transition-all"
           >
             <Navigation className="w-4 h-4" />
-            <span>{isDetectingGps ? "Detecting GPS..." : "Use My Exact Device GPS"}</span>
+            <span>{isDetectingGps ? t.detectingGpsShort : t.useMyGps}</span>
           </button>
         </div>
 
         {/* Radius Filter */}
         <div className="mb-4 p-3 rounded-lg bg-white border border-hairline space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-charcoal">Search Radius:</span>
+            <span className="font-bold text-charcoal">{t.searchRadius}:</span>
             <span className="font-serif font-bold text-forest text-sm">{radiusKm} km</span>
           </div>
           <div className="flex gap-1.5">
@@ -127,7 +130,7 @@ export function AreaPickerModal({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search neighbourhood or market..."
+            placeholder={t.searchAreaPlaceholder}
             className="w-full pl-9 pr-3 py-2 rounded-lg border border-hairline bg-white text-xs text-charcoal focus:border-forest outline-none transition-all"
           />
         </div>

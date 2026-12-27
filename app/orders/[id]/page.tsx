@@ -7,6 +7,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Order, OrderItem, OrderStatus } from "@/lib/types";
 import { DEMO_ORDERS } from "@/lib/demo/store";
 import { useAuth } from "@/features/auth/auth-context";
+import { useI18n } from "@/lib/i18n/context";
 import { client, databases } from "@/lib/appwrite/client";
 import { DATABASE_ID, COLLECTIONS, APPWRITE_PROJECT_ID } from "@/lib/appwrite/constants";
 import { ID, Query } from "appwrite";
@@ -28,33 +29,18 @@ import {
   XCircle,
 } from "lucide-react";
 
-const TIMELINE_STEPS: { status: OrderStatus; label: string; desc: string }[] = [
-  {
-    status: "pending",
-    label: "Order Placed",
-    desc: "Awaiting confirmation from the grower",
-  },
-  {
-    status: "accepted",
-    label: "Accepted & Harvesting",
-    desc: "Produce is being packed fresh at the farm",
-  },
-  {
-    status: "out_for_delivery",
-    label: "Out for Delivery",
-    desc: "The farmer is in transit to your doorstep",
-  },
-  {
-    status: "completed",
-    label: "Delivered",
-    desc: "Safely delivered directly to your hands",
-  },
-];
-
 export default function OrderDetailPage() {
   const params = useParams();
   const orderId = params?.id as string;
   const { user, isDemoMode } = useAuth();
+  const { t } = useI18n();
+
+  const timelineSteps: { status: OrderStatus; label: string; desc: string }[] = [
+    { status: "pending", label: t.stepPendingLabel, desc: t.stepPendingDesc },
+    { status: "accepted", label: t.stepAcceptedLabel, desc: t.stepAcceptedDesc },
+    { status: "out_for_delivery", label: t.stepOutLabel, desc: t.stepOutDesc },
+    { status: "completed", label: t.stepCompletedLabel, desc: t.stepCompletedDesc },
+  ];
 
   const [order, setOrder] = useState<Order | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -158,12 +144,12 @@ export default function OrderDetailPage() {
       <>
         <Navbar />
         <main className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
-          <h2 className="font-serif text-2xl font-bold text-forest">Order Not Found</h2>
+          <h2 className="font-serif text-2xl font-bold text-forest">{t.orderNotFound}</h2>
           <Link
             href="/orders"
             className="inline-flex px-5 py-2.5 rounded-lg bg-forest text-parchment text-xs font-semibold"
           >
-            Return to My Orders
+            {t.returnToOrders}
           </Link>
         </main>
       </>
@@ -222,7 +208,7 @@ export default function OrderDetailPage() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>All My Orders</span>
+            <span>{t.allMyOrders}</span>
           </Link>
         </div>
 
@@ -232,24 +218,24 @@ export default function OrderDetailPage() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs font-bold text-forest">
-                  ORDER #{order.$id.slice(-6).toUpperCase()}
+                  {t.orderLabel.toUpperCase()} #{order.$id.slice(-6).toUpperCase()}
                 </span>
                 <span className="text-xs text-charcoal-muted">
                   • {new Date(order.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                 </span>
               </div>
               <h1 className="font-serif text-2xl font-bold text-forest mt-1">
-                Harvest Delivery Status
+                {t.harvestDeliveryStatus}
               </h1>
             </div>
 
             <div className="text-left sm:text-right">
-              <span className="text-xs text-charcoal-muted">Total Due</span>
+              <span className="text-xs text-charcoal-muted">{t.totalDue}</span>
               <p className="font-serif text-2xl font-bold text-forest">
                 ₦{order.total.toLocaleString()}
               </p>
               <span className="text-[11px] text-charcoal-muted font-medium">
-                {order.paymentMethod === "online" ? "Paid Online (Paystack)" : "Pay on Delivery (Cash/Transfer)"}
+                {order.paymentMethod === "online" ? t.paidOnlinePaystack : t.payOnDeliveryCash}
               </span>
             </div>
           </div>
@@ -257,11 +243,11 @@ export default function OrderDetailPage() {
           {/* Live Timeline */}
           <div className="py-4">
             <h3 className="text-xs font-bold text-charcoal uppercase tracking-wider mb-6">
-              Live Progress
+              {t.liveProgress}
             </h3>
 
             <div className="relative pl-6 sm:pl-8 border-l-2 border-hairline space-y-8 ml-3">
-              {TIMELINE_STEPS.map((step, idx) => {
+              {timelineSteps.map((step, idx) => {
                 const isPassed = currentStepIndex >= idx;
                 const isCurrent = currentStepIndex === idx;
 
@@ -291,7 +277,7 @@ export default function OrderDetailPage() {
                         {step.label}
                         {isCurrent && (
                           <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] bg-forest-light text-forest font-semibold uppercase">
-                            Active
+                            {t.active}
                           </span>
                         )}
                       </h4>
@@ -311,9 +297,9 @@ export default function OrderDetailPage() {
               <Sprout className="w-6 h-6 text-forest" />
             </div>
             <div>
-              <p className="text-xs text-charcoal-muted">Your Farmer / Dispatcher</p>
+              <p className="text-xs text-charcoal-muted">{t.yourFarmer}</p>
               <h4 className="font-serif text-lg font-bold text-forest">
-                {order.seller?.name || "Local Farmer"}
+                {order.seller?.name || t.localFarm}
               </h4>
               <p className="text-xs text-charcoal-muted">
                 {order.seller?.areaName || APP_CONFIG.geo.defaultAreaName}
@@ -330,7 +316,7 @@ export default function OrderDetailPage() {
                 className="touch-target px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-subtle"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Chat on WhatsApp</span>
+                <span>{t.chatOnWhatsApp}</span>
               </a>
             )}
 
@@ -340,7 +326,7 @@ export default function OrderDetailPage() {
                 className="touch-target px-3 py-2 rounded-lg border border-hairline bg-white hover:bg-parchment-soft text-charcoal text-xs font-semibold transition-colors flex items-center gap-1.5"
               >
                 <Phone className="w-4 h-4 text-forest" />
-                <span>Call</span>
+                <span>{t.call}</span>
               </a>
             )}
           </div>
@@ -350,17 +336,17 @@ export default function OrderDetailPage() {
         <div className="p-5 rounded-2xl bg-white border border-hairline shadow-subtle space-y-2">
           <h3 className="font-serif text-base font-bold text-forest flex items-center gap-2">
             <MapPin className="w-4 h-4 text-forest" />
-            <span>Delivery Destination</span>
+            <span>{t.deliveryDestination}</span>
           </h3>
           <p className="text-xs text-charcoal font-medium">{order.deliveryAddress}</p>
           {order.buyerNote && (
-            <p className="text-xs text-charcoal-muted italic">Note: &ldquo;{order.buyerNote}&rdquo;</p>
+            <p className="text-xs text-charcoal-muted italic">{t.noteLabel}: &ldquo;{order.buyerNote}&rdquo;</p>
           )}
         </div>
 
         {/* Itemized Harvest Receipt */}
         <div className="p-5 rounded-2xl bg-white border border-hairline shadow-subtle space-y-3">
-          <h3 className="font-serif text-base font-bold text-forest">Items in this Delivery</h3>
+          <h3 className="font-serif text-base font-bold text-forest">{t.itemsInDelivery}</h3>
           <div className="divide-y divide-hairline">
             {order.items?.map((item, idx) => (
               <div key={idx} className="py-2.5 flex items-center justify-between text-xs">
@@ -369,7 +355,7 @@ export default function OrderDetailPage() {
                     {item.qty}x {item.titleSnapshot}
                   </p>
                   <p className="text-[11px] text-charcoal-muted">
-                    ₦{item.unitPriceSnapshot.toLocaleString()} each
+                    ₦{item.unitPriceSnapshot.toLocaleString()} {t.each}
                   </p>
                 </div>
                 <span className="font-bold text-charcoal">
@@ -380,7 +366,7 @@ export default function OrderDetailPage() {
           </div>
 
           <div className="pt-3 border-t border-hairline flex items-center justify-between text-xs font-bold text-forest">
-            <span>Order Subtotal</span>
+            <span>{t.orderSubtotal}</span>
             <span className="text-sm">₦{order.total.toLocaleString()}</span>
           </div>
         </div>
@@ -390,18 +376,18 @@ export default function OrderDetailPage() {
           <div className="p-5 rounded-2xl bg-parchment-soft border border-hairline shadow-subtle space-y-3">
             <h3 className="font-serif text-lg font-bold text-forest flex items-center gap-2">
               <Star className="w-5 h-5 text-ochre fill-ochre" />
-              <span>Rate this Farmer&apos;s Harvest</span>
+              <span>{t.rateHarvest}</span>
             </h3>
 
             {isReviewSubmitted ? (
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
                 <Check className="w-4 h-4 text-emerald-700" />
-                <span>Thank you! Your verified review helps local growers grow their community trust.</span>
+                <span>{t.reviewThanks}</span>
               </div>
             ) : (
               <form onSubmit={handleSubmitReview} className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-charcoal">Rating:</span>
+                  <span className="text-xs font-bold text-charcoal">{t.ratingLabel}:</span>
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
@@ -426,7 +412,7 @@ export default function OrderDetailPage() {
                   rows={2}
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="How was the produce freshness and delivery promptness?"
+                  placeholder={t.reviewPlaceholder}
                   required
                   className="w-full p-2.5 rounded-lg border border-hairline bg-white text-xs text-charcoal focus:border-forest outline-none"
                 />
@@ -435,7 +421,7 @@ export default function OrderDetailPage() {
                   type="submit"
                   className="px-4 py-2 rounded-lg bg-forest hover:bg-forest-hover text-parchment font-semibold text-xs shadow-subtle transition-colors"
                 >
-                  Submit Farmer Review
+                  {t.submitReview}
                 </button>
               </form>
             )}

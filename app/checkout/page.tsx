@@ -78,15 +78,15 @@ export default function CheckoutPage() {
       <>
         <Navbar />
         <main className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
-          <h2 className="font-serif text-2xl font-bold text-forest">Your basket is empty</h2>
+          <h2 className="font-serif text-2xl font-bold text-forest">{t.emptyCartCheckoutTitle}</h2>
           <p className="text-xs text-charcoal-muted">
-            Add fresh harvests to your basket before proceeding to checkout.
+            {t.emptyCartCheckoutDesc}
           </p>
           <Link
             href="/"
             className="inline-flex px-5 py-2.5 rounded-lg bg-forest text-parchment font-semibold text-xs shadow-subtle"
           >
-            Browse Fresh Harvests
+            {t.browseFreshHarvests}
           </Link>
         </main>
       </>
@@ -170,14 +170,14 @@ export default function CheckoutPage() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Continue Shopping</span>
+            <span>{t.continueShopping}</span>
           </Link>
         </div>
 
         <div>
-          <h1 className="font-serif text-3xl font-bold text-forest">Order Checkout</h1>
+          <h1 className="font-serif text-3xl font-bold text-forest">{t.checkoutTitle}</h1>
           <p className="text-xs text-charcoal-muted mt-1">
-            Produce is freshly harvested and delivered directly by each grower to your address.
+            {t.checkoutSubtitle}
           </p>
         </div>
 
@@ -188,9 +188,9 @@ export default function CheckoutPage() {
                 <Mail className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-forest">Sign in for 1-Click Checkout</p>
+                <p className="text-xs font-bold text-forest">{t.signInCheckoutTitle}</p>
                 <p className="text-[11px] text-charcoal-muted">
-                  Auto-fill your delivery details and receive live order updates from the grower.
+                  {t.signInCheckoutDesc}
                 </p>
               </div>
             </div>
@@ -200,7 +200,7 @@ export default function CheckoutPage() {
               className="px-4 py-2 rounded-lg bg-forest hover:bg-forest-hover text-parchment font-semibold text-xs transition-colors shadow-subtle flex-shrink-0 flex items-center justify-center gap-1.5"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>Sign In</span>
+              <span>{t.signIn}</span>
             </button>
           </div>
         )}
@@ -219,19 +219,19 @@ export default function CheckoutPage() {
             <div className="p-5 rounded-2xl bg-white border border-hairline shadow-subtle space-y-4">
               <h2 className="font-serif text-lg font-bold text-forest flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-forest" />
-                <span>Delivery Location</span>
+                <span>{t.deliveryLocation}</span>
               </h2>
 
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-bold text-charcoal mb-1">
-                    Street Address / Landmark <span className="text-terracotta">*</span>
+                    {t.streetAddress} <span className="text-terracotta">*</span>
                   </label>
                   <input
                     type="text"
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
-                    placeholder="e.g. 14 Adeola Odeku St, near Zenith Bank, Victoria Island"
+                    placeholder={t.streetAddressPlaceholder}
                     required
                     className="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-parchment-soft/50 text-base sm:text-sm text-charcoal focus:border-forest outline-none transition-all"
                   />
@@ -240,13 +240,13 @@ export default function CheckoutPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-charcoal mb-1">
-                      Your Full Name <span className="text-terracotta">*</span>
+                      {t.fullName} <span className="text-terracotta">*</span>
                     </label>
                     <input
                       type="text"
                       value={buyerName}
                       onChange={(e) => setBuyerName(e.target.value)}
-                      placeholder="e.g. Tunde Bakare"
+                      placeholder={t.fullNamePlaceholder}
                       required
                       className="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-parchment-soft/50 text-base sm:text-sm text-charcoal focus:border-forest outline-none transition-all"
                     />
@@ -254,7 +254,7 @@ export default function CheckoutPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-charcoal mb-1">
-                      Phone Number (for Farmer SMS / WhatsApp) <span className="text-terracotta">*</span>
+                      {t.phoneForFarmer} <span className="text-terracotta">*</span>
                     </label>
                     <div className="relative">
                       <Phone className="w-3.5 h-3.5 text-charcoal-muted absolute left-3 top-3.5" />
@@ -272,13 +272,13 @@ export default function CheckoutPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-charcoal mb-1">
-                    Farmer Delivery Note (Optional)
+                    {t.deliveryNote}
                   </label>
                   <input
                     type="text"
                     value={buyerNote}
                     onChange={(e) => setBuyerNote(e.target.value)}
-                    placeholder="e.g. Call my gate security on arrival, please handle eggs with care"
+                    placeholder={t.deliveryNotePlaceholder}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-parchment-soft/50 text-base sm:text-sm text-charcoal focus:border-forest outline-none transition-all"
                   />
                 </div>
@@ -289,7 +289,7 @@ export default function CheckoutPage() {
             <div className="p-5 rounded-2xl bg-white border border-hairline shadow-subtle space-y-4">
               <h2 className="font-serif text-lg font-bold text-forest flex items-center gap-2">
                 <Banknote className="w-4 h-4 text-forest" />
-                <span>Payment Preference</span>
+                <span>{t.paymentPreference}</span>
               </h2>
 
               <div className="space-y-3">
@@ -313,14 +313,14 @@ export default function CheckoutPage() {
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-charcoal">
-                          Pay on Delivery (Cash or Bank Transfer to Farmer)
+                          {t.payOnDeliveryTitle}
                         </span>
                         <span className="text-[10px] uppercase font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
-                          Most Popular
+                          {t.mostPopular}
                         </span>
                       </div>
                       <p className="text-[11px] text-charcoal-muted mt-0.5">
-                        Inspect produce freshness on delivery, then hand cash or do an instant transfer directly to the farmer.
+                        {t.payOnDeliveryDesc}
                       </p>
                     </div>
                   </div>
@@ -348,18 +348,18 @@ export default function CheckoutPage() {
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-charcoal flex items-center gap-1.5">
                             <CreditCard className="w-3.5 h-3.5 text-forest" />
-                            <span>Pay Now (Paystack Debit Card, Bank Transfer, USSD)</span>
+                            <span>{t.payNowTitle}</span>
                           </span>
                         </div>
                         <p className="text-[11px] text-charcoal-muted mt-0.5">
-                          Secured by Paystack webhook verification. Held until farmer confirms order.
+                          {t.payNowDesc}
                         </p>
                       </div>
                     </div>
                   </label>
                 ) : (
                   <div className="p-3 rounded-lg bg-parchment-soft border border-hairline text-[11px] text-charcoal-muted">
-                    ℹ️ Online card payment will activate when Paystack keys are set in environment. Pay on Delivery is currently available.
+                    ℹ️ {t.onlinePaystackNote}
                   </div>
                 )}
               </div>
@@ -369,7 +369,7 @@ export default function CheckoutPage() {
           {/* Right Column: Order Split Summary */}
           <div className="space-y-4">
             <div className="p-5 rounded-2xl bg-white border border-hairline shadow-subtle space-y-4">
-              <h2 className="font-serif text-lg font-bold text-forest">Cart Summary</h2>
+              <h2 className="font-serif text-lg font-bold text-forest">{t.cartSummary}</h2>
 
               {/* Grouped orders per farmer */}
               <div className="space-y-4">
@@ -381,7 +381,7 @@ export default function CheckoutPage() {
                     <div className="flex items-center justify-between font-bold text-forest pb-1.5 border-b border-hairline">
                       <span className="flex items-center gap-1.5">
                         <Sprout className="w-3.5 h-3.5 text-forest" />
-                        <span>Order #{idx + 1}: {split.sellerName}</span>
+                        <span>{t.orderLabel} #{idx + 1}: {split.sellerName}</span>
                       </span>
                       <span>₦{split.orderTotal.toLocaleString()}</span>
                     </div>
@@ -405,13 +405,13 @@ export default function CheckoutPage() {
               {/* Grand Total */}
               <div className="pt-3 border-t border-hairline flex items-center justify-between">
                 <div>
-                  <span className="text-xs text-charcoal-muted">Total Due:</span>
+                  <span className="text-xs text-charcoal-muted">{t.totalDue}:</span>
                   <p className="font-serif text-2xl font-bold text-forest">
                     ₦{grandTotal.toLocaleString()}
                   </p>
                 </div>
                 <span className="text-[11px] text-charcoal-muted">
-                  {splitOrders.length} {splitOrders.length === 1 ? "Farmer Delivery" : "Farmer Deliveries"}
+                  {splitOrders.length} {splitOrders.length === 1 ? t.farmerDelivery : t.farmerDeliveries}
                 </span>
               </div>
 
@@ -422,14 +422,14 @@ export default function CheckoutPage() {
                     <p className="font-bold flex items-center gap-1.5">
                       <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0" />
                       <span>
-                        Pay on Delivery Limit: {APP_CONFIG.currency.symbol}
+                        {t.podLimitTitle}: {APP_CONFIG.currency.symbol}
                         {APP_CONFIG.orders.maxFirstTimePodLimitNaira.toLocaleString()}
                       </span>
                     </p>
                     <p className="text-[11px] text-amber-800 leading-relaxed">
-                      First-time Pay on Delivery orders are capped at {APP_CONFIG.currency.symbol}
-                      {APP_CONFIG.orders.maxFirstTimePodLimitNaira.toLocaleString()} to prevent fake or failed deliveries.
-                      Your current cart total is {APP_CONFIG.currency.symbol}{grandTotal.toLocaleString()}. Please reduce basket items or choose online payment to place this order.
+                      {t.podLimitDesc
+                        .replace("{limit}", `${APP_CONFIG.currency.symbol}${APP_CONFIG.orders.maxFirstTimePodLimitNaira.toLocaleString()}`)
+                        .replace("{total}", `${APP_CONFIG.currency.symbol}${grandTotal.toLocaleString()}`)}
                     </p>
                   </div>
                 )}
@@ -449,17 +449,17 @@ export default function CheckoutPage() {
                 className="w-full py-4 rounded-xl bg-forest hover:bg-forest-hover text-parchment font-semibold text-sm transition-all shadow-subtle flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {isSubmitting ? (
-                  <span>Splitting & Dispatching Orders...</span>
+                  <span>{t.dispatchingOrders}</span>
                 ) : (
                   <>
-                    <span>Place Order (₦{grandTotal.toLocaleString()})</span>
+                    <span>{t.placeOrder} (₦{grandTotal.toLocaleString()})</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
 
               <p className="text-[10px] text-center text-charcoal-muted leading-tight">
-                By placing this order, each farmer is notified immediately to harvest and pack your produce.
+                {t.checkoutTerms}
               </p>
             </div>
           </div>
